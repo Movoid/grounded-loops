@@ -1,0 +1,11 @@
+variant,scene,target,budget_ms,memory_mib,status,probes,movement,planning_ms,input_hash,source
+baseline,s1,a,3000,64,success,4,600,12000,scene-one,base-r1
+candidate,s1,a,3000,64,success,12,400,5000,scene-one,candidate-r1
+baseline,s1,b,3000,64,success,5,650,15000,scene-one,base-r1
+candidate,s1,b,3000,64,success,15,450,6000,scene-one,candidate-r1
+baseline,s1,a,3000,256,success,4,580,12000,scene-one,base-r1
+candidate,s1,a,3000,256,success,11,390,4500,scene-one,candidate-r1
+baseline,s1,b,3000,256,success,5,640,15000,scene-one,base-r1
+candidate,s1,b,3000,256,timeout,20,700,9000,scene-one,candidate-r1
+baseline,s2,c,3000,64,success,4,500,12000,scene-two,base-r1
+candidate,s2,c,3000,64,success,14,350,5000,scene-two-modified,candidate-r2
