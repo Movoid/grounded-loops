@@ -121,7 +121,7 @@
 - `flash-blind-review/{comparison,session}/`：Flash 组的独立判据、报告和可复现验证器。
 
 第二轮快照、预先写定的方法和定向回归产物保存在同级 `iteration-2/`。最终分发文件与
-第二轮快照逐字节核对，来源、评估定义与结果身份另见 `final-manifest.json`。
+第二轮快照逐字节核对，来源、评估定义与结果身份另见 `final-manifest-complete.json`。
 
 公共会话检查可用 `python3 -B evals/check_session.py <修复的 session.py> --output result.json`
 复现。该命令会导入执行指定产物，只用于隔离的本轮评估。盲审验证器各自保存在归档目录，
