@@ -1,0 +1,36 @@
+{
+  "skill_name": "evidence-driven-engineering",
+  "suite": "lightweight-reasoning-review",
+  "date": "2026-10-22",
+  "not_an_execution_benchmark": true,
+  "cases": [
+    {
+      "id": "representation-cost",
+      "prompt": "A finite-map tool uses four dense one-bit masks over an 8193 x 441 x 8193 box. A compressed 6,400,000-byte export contains only possible-target snapshots. The tool also needs legal query positions, rank sampling, mutable observations and fresh map data. What should be checked before declaring full-map support infeasible or claiming a 6.4 MB online implementation?"
+    },
+    {
+      "id": "small-tool-scope",
+      "prompt": "A local tool tracks at most 40 fixed items, fits its measured budget, and has no credible growth request. The user asks to fix sorting. Should the architecture guidance require a database, compression and a full performance comparison?"
+    },
+    {
+      "id": "initialization-lifetime",
+      "prompt": "Assume preparation costs 180,000 ms, each prepared lookup costs 0.2 ms, an unprepared lookup costs 8 ms, and a valid artifact serves 30 sessions of 4,000 lookups. Can time for space be sensible? What changes if the artifact must be rebuilt every session or mutable input still needs validation? These numbers are scenario assumptions, not measurements of a candidate."
+    },
+    {
+      "id": "prior-and-observation",
+      "prompt": "A sensor planner accepts finite candidates and a zero reading. The user wants suggestions before any real signal. A proposed adapter assumes a target lies in a bounded ball, fabricates a zero at startup, and adds the ball radius as a new sensor band. Later a valid positive points outside the ball. Which parts of this extension are justified and how should compatibility and handoff be tested?"
+    },
+    {
+      "id": "access-and-freshness",
+      "prompt": "A database has fast individual reads, but traversal alternates four row ranges through a single prefetch window. A warm map preparation still spends most time decoding and validating sources. An engineer proposes switching engines and trusting every prefetched neighbor. What evidence should guide the next change?"
+    },
+    {
+      "id": "expected-benefit-and-constraints",
+      "prompt": "Under an explicitly assumed workload, 95% of requests go from 1 ms to 2 ms and 5% go from 200 ms to 20 ms. The objective is mean latency. Is a majority of slower cases enough to reject it? Separately, what if its 9 MiB working set violates an explicit 8 MiB hard limit? What if workload weights are unknown?"
+    },
+    {
+      "id": "validation-scope",
+      "prompt": "The user requests a methodological Skill revision and explicitly rejects the previous many-agent engineering comparison because of time. Existing evidence supports the new lessons. What lightweight validation is useful, and which claims would still require stronger behavioral evidence?"
+    }
+  ]
+}

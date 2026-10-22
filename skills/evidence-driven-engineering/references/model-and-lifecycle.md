@@ -15,6 +15,22 @@ When rule membership is unverified, preserve the union of compatible possibiliti
 configuration file or display label needs a verified link to the actual deployed rule before it
 can justify exclusion. Check cache freshness independently from whether future updates are enabled.
 
+## Adapt a new request to an existing model
+
+Before inventing another strategy, write a small adapter contract: assumed state/domain; actual
+observations; legal actions; objective and success condition; and stage entry, exit and handoff.
+A finite prior can make an otherwise unbounded request usable without changing the solver. It is
+a conditional assumption, not proof that a target exists in the region. Creating that prior need
+not create an observation. Distinguish no reading from a valid negative reading; inferred absence
+needs an observation protocol that rules out the relevant missing-check or delayed-message cases.
+
+Map new inputs onto the actual old response rules. Do not invent a sensor band, precise distance
+or probability merely to fit an interface. Use a small equivalence example and a counterexample
+to a tempting shortcut. Test evidence outside the assumed domain, an empty set, and stage handoff;
+define which restrictions and history remain valid. Candidate states and legal actions can have
+different domains. If the objective or response mechanism cannot be preserved, revise the model
+explicitly instead of forcing reuse.
+
 ## Recheck inference and scoring together
 
 Choose the latent state that accounts for how responses are generated. Multiple interacting causes

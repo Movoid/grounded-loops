@@ -23,8 +23,14 @@ python3 -B evals/check_session.py /path/to/output/session.py --output result.jso
 只将报告中的执行者输出目录替换为中性标记，保留原始产物；版本映射保存在评审范围之外。
 执行时长与 token 数在 harness 未提供时记为缺失，不从文件大小或报告中的测试时间估算。
 
-当前结果见 [REPORT.md](REPORT.md)。本轮只测显式提供 Skill 时的局部行为，默认 agent 与
+历史结果见 [REPORT.md](REPORT.md)。2026-10-21 那轮只测显式提供 Skill 时的局部行为，默认 agent 与
 获用户单次授权的 `DeepSeek/deepseek-flash` 追加组分开记录。Flash 仅限本轮 Skill 评估，
 不得据此用于 mod 开发。本轮不测自动触发、真实线程或生产系统，也不由单次结果推断模型
 之间的普遍收益差异。再次迭代时保留输入、源码和旧结果；同一任务重复验证属于回归检查，
 不重新称作未见过的测试。
+
+2026-10-22 的架构经验修订按用户要求采用轻量验证，见
+[ARCHITECTURE_REPORT.md](ARCHITECTURE_REPORT.md)。
+[architecture-cases.json](architecture-cases.json) 的七个短情境用于文字判断和覆盖审查，
+没有实际工程任务执行，不是旧版／新版行为对照，也没有新增模型效果分数。
+选择验证方式时以当前风险、未解决问题和用户预算为准，无需每次都执行上面的完整任务流程。

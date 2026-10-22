@@ -55,6 +55,9 @@ arbitrary finite score merely to make averages possible.
   temporary workspaces reset.
 - State cold versus warm conditions, initialization and reuse. If a driver caches identical
   decisions, separate logical episode charges from actual timed executions and independent samples.
+  Separate first construction, loading, mandatory validation and incremental refresh; declare the
+  reuse lifetime before treating initialization as a one-time cost. See
+  [Architecture and scale](architecture-and-scale.md) for representation and access-pattern checks.
 - Avoid competing jobs on the same processor resources. Record runtime, hardware, warmup, execution
   commands and resource assignments. Repeat timing-sensitive comparisons and show typical and slow
   calls, with sample counts. State when repetitions are insufficient for a stable estimate.
@@ -90,7 +93,20 @@ executed policy quality. Test the property needed for the user's decision. Keep 
 research useful by recording the hypothesis, tested conditions, rejected result and next viable
 direction. Stop a weak approach when another iteration has no evidence-based question.
 
+Judge the declared primary objective and hard constraints. The fraction of cases that regress does
+not alone decide a tradeoff; a correctness failure or violated hard limit cannot be averaged away. For an
+expected-benefit claim, declare workload weights and retain failures and censored outcomes. Show
+how the decision changes with plausible weights when the real distribution is unknown. A selected
+fixture average is not a measured user-population expectation.
+
 ## When the artifact being improved is a skill or workflow
+
+Match validation effort to the change and the user's time/cost budget. Source tracing, structure
+checks, a few discriminating scenarios and a focused instruction review can be enough for a
+methodological revision. Label those as lightweight checks, not executed engineering outcomes.
+Use the paired task procedure below when the decision needs behavioral evidence and that work is
+authorized; it is not a required ceremony for every edit. Preserve earlier evidence rather than
+rerunning an unaffected large suite.
 
 Give a fresh executor a realistic request, raw inputs and the skill snapshot. Keep expected answers,
 grading rubrics and the author's diagnosis outside executor context. A comprehension question tests

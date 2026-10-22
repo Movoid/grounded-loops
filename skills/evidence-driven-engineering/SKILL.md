@@ -1,6 +1,6 @@
 ---
 name: evidence-driven-engineering
-description: "Investigate and validate complex engineering changes through existing-solution research, prototypes, fair measurements and independent review. Use for unfamiliar algorithms, consequential lifecycle fixes, disputed behavior or performance claims. Routine edits need only relevant checks."
+description: "Investigate and validate complex engineering changes through architecture checks, existing-solution research, prototypes, fair measurements and independent review. Use for growing workloads, unfamiliar algorithms, consequential lifecycle fixes and disputed behavior or performance claims. Routine edits need only relevant checks."
 ---
 
 # Evidence-driven engineering
@@ -18,6 +18,7 @@ Read supporting material only when its condition applies:
 
 | Current work | Reference |
 | --- | --- |
+| Architecture, growing data, storage or initialization tradeoffs | [Architecture and scale](references/architecture-and-scale.md) |
 | Performance claim, algorithm comparison or measurement dispute | [Experiments](references/experiments.md) |
 | Inference, sampled planning, deadlines, cancellation or stale results | [Model and lifecycle checks](references/model-and-lifecycle.md) |
 | Delegated review or improving a skill/workflow through actual use | [Independent review and forward tests](references/independent-review.md) |
@@ -28,6 +29,11 @@ Record the desired outcome, primary metric, unacceptable tradeoffs, resource lim
 that must remain correct. Use actual workload ranges and input semantics where evidence exists.
 Read the project's relevant instructions, architecture and source. Locate shared calculations,
 state ownership, cancellation and publication boundaries before adding mechanisms.
+
+Before fixing data structures or interfaces, check their costs and hard limits at credible future
+scale. Distinguish address volume, retained information and required operations. Test whether a
+different representation can unlock the desired capability; the current allocation cost is not a
+lower bound on the problem. Choose a growth path proportional to the task.
 
 Search the project, dependencies, public interfaces and maintained implementations before building
 infrastructure. Compare suitability, compatibility, maintenance, licensing and measured cost.
@@ -48,6 +54,10 @@ For a promising method, record its objective, stopping condition, observation mo
 computational requirements, project-specific adaptations and the guarantees whose conditions still
 hold. Changes to sampling, costs or feedback need explicit analysis. Mark remaining claims for
 empirical testing. Distinguish task success from stronger properties such as exact identification.
+
+Before adding a strategy, check whether explicit domain assumptions and an input/observation adapter
+can express the new request in the existing framework. Separate assumptions from observations, keep
+the actual actions and success criterion, and define how conflicting evidence or stage handoff works.
 
 When real behavior contradicts the model, trace authorized inputs through external rules,
 configuration, cache, decoding, computation and publication. Check versions, freshness, units and

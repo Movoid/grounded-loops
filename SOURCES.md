@@ -69,7 +69,7 @@
 | `praying-skeleton-locator/docs/architecture.md:134` | 完成通知的队列寿命必须跨过断线／上下文销毁；清理后完成、单一任务所有权、迟到消息身份及语义优先级需要联合验证。 |
 
 表中相对路径以 `/home/MoonVoid/Dev/Agent/workspace/` 为根，仅用于本次来源追踪。
-Skill 的三个参考文件不依赖这些本地项目资料，也不要求未来任务套用其领域规则或参数。
+Skill 的参考文件不依赖这些本地项目资料，也不要求未来任务套用其领域规则或参数。
 
 项目研究所使用的原始论文包括 *Adaptive Submodular Ranking and Routing*：
 https://arxiv.org/abs/1606.01530 。论文属于项目算法证据；本 Skill 不宣称任何方法在所有
@@ -84,10 +84,31 @@ https://arxiv.org/abs/1606.01530 。论文属于项目算法证据；本 Skill �
 按用户补充，论文搜索不预设 Asta、Exa 或其他服务的优先级。工具选择依据当前问题与返回证据，
 遇到无进展的路径就换方法；本次没有进行检索服务的效果排名。
 
-用户另授权本轮 Skill 评估追加 `DeepSeek/deepseek-flash`。该模型只处理仓库内的合成任务，
+用户曾授权 2026-10-21 那轮 Skill 评估追加 `DeepSeek/deepseek-flash`。该模型只处理仓库内的合成任务，
 不访问 mod 资料，不参与 mod 开发；结果与默认 agent 分组记录。此授权不进入通用 Skill，
 不修改后续开发的模型配置或长期权限。
 
 实际使用还暴露了终态发布保护与完成清理混淆，以及评分器把未规定政策当成契约的问题。
 因此生命周期参考补充了分开验证的说明，评分材料标注额外假设；原始失败和独立盲审结论
 均保留。澄清后的同题重跑只作为定向回归，不能当作新的独立确认。
+
+## 2026-10-22：架构与规模修订
+
+用户已将仓库移至 `/home/MoonVoid/Dev/Agent/custom-skills/evidence-driven-engineering`。
+本次只修改该源码仓库和旧 AGENTS 的加载路径，没有执行全局安装或修改模型设置。
+再次完整阅读上列 OpenAI／Anthropic 可变 `main` 文档：精简入口、条件读取、风险匹配和
+按用户要求调整验证规模。没有运行其外部脚本。本次未复用旧 Flash 单次授权。
+
+| 可复查的经验来源 | 提炼的方法及限制 |
+| --- | --- |
+| [L5 全量候选统计:67](/home/MoonVoid/Dev/Agent/workspace/artifacts/ghost-seek-l5-area/report.md:67) | 6,442,390 字节的分块压缩快照揭示表示空间，但不包含完整在线动作、索引、更新和时效核验；先核算可信规模的表示成本。 |
+| [3.0.0 结构与实图:15](/home/MoonVoid/Dev/Agent/workspace/artifacts/ghost-seek-storage-3.0.0/report.md:15) | 原始地形、局部工作集、派生缓存与推理集合分工；固定半径512保留堆118.07→约8MiB，冷准备4456.25→10724.09ms。常驻收益与冷成本分别判断。 |
+| [3.0.0 完整执行:54](/home/MoonVoid/Dev/Agent/workspace/artifacts/ghost-seek-storage-3.0.0/report.md:54) | 表示改进后仍需看后续过滤与执行质量；8个固定闭环全成功，存在小场景探测与移动取舍，不构成总体期望收益证明。 |
+| [缓存加载对照](/home/MoonVoid/Dev/Agent/workspace/artifacts/ghost-seek-l5-area/cache-loading/report.md) | 首次构建、已有工件加载与每次验证分开计量；预计算文件解码不是原始构建工作的同口径加速。 |
+| [3.1.0 数据库工作流:74](/home/MoonVoid/Dev/Agent/workspace/artifacts/ghost-seek-section-scale/report.md:74) | 合理的键顺序、真实批量事务及完整调用组合决定选型；当前混合工作流的 SQLite/DuckDB 数据不产生通用数据库排名。 |
+| [四个交错访问窗口:119](/home/MoonVoid/Dev/Agent/workspace/artifacts/ghost-seek-section-scale/report.md:119) | 从真实遍历推导有界工作集，512次逻辑请求中SELECT256→8；保留五键替换及资源开销，没有通用四窗口规则。 |
+| [有限先验与观测适配:10](/home/MoonVoid/Dev/Agent/workspace/artifacts/ghost-seek-no-feedback/integration-report.md:10) | 有限先验、真实有效负观测及首次正观测交接让现有两目标复用；没有添加新传感器档位，也不把未观测当成零。这里只引用当时的阶段模型，不把旧等待政策推广成通用规则。 |
+
+正文采用这些证据支持的决策过程，强调提前识别表示成本对能力边界的影响。引用数字各自
+保留磁盘、常驻内存、峰值与计时口径，单次游戏成功作为使用反馈记录。历史评估输入和旧结果保留，
+本次的轻量检查、停止的重评估准备及其局限见 [修订记录](evals/ARCHITECTURE_REPORT.md)。
