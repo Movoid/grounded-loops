@@ -5,6 +5,13 @@
 核对集成与交付版本，并从一开始设计可复用的中间资产。经验来自
 praying-skeleton-locator 的开发与算法研究，正文已经整理为通用流程。
 
+当前源码采用已实际测试的 v8：66 行入口，六份参考按需读取。本轮没有更新安装版本。
+后续实际测试统一使用 `Conpera-GPT/gpt-5.6-luna`。开发诊断有局部优势和未完成的契约；
+新题确认与同一项目的三阶段接续已经完成，最终功能结果平局，完整性能结果混合。
+**尚未达到或证明“多数覆盖任务交付质量优于无 Skill”的目标**；保留较轻候选不构成效果保证。
+持续试验的结果、反例与下一步见 [当前证据](evals/CONTINUOUS_REPORT.md)。
+当前边界见 [评估材料](evals/README.md)；历史小样本不与新候选合并为效果分数。
+
 ## 结构
 
 ```text
@@ -23,6 +30,7 @@ evidence-driven-engineering/
 │           └── independent-review.md
 └── evals/
     ├── README.md
+    ├── CONTINUOUS_REPORT.md
     ├── REPORT.md
     ├── ARCHITECTURE_REPORT.md
     ├── FLASH_ARCHITECTURE_REPORT.md
@@ -35,7 +43,7 @@ evidence-driven-engineering/
     └── files/
 ```
 
-入口是英文 [SKILL.md](skills/evidence-driven-engineering/SKILL.md)，包含构建工作 Loop 和六个决策阶段。
+入口是英文 [SKILL.md](skills/evidence-driven-engineering/SKILL.md)，帮助根据当前疑点决定下一项行动与检查。
 长程自主迭代、性能技术、架构与规模、量化实验、模型与异步生命周期、独立审查拆为六个参考文件，按任务读取。
 Skill 本体没有执行脚本或自动安装功能；仓库中的检查程序只服务于其评估材料。
 
@@ -78,7 +86,7 @@ Skill 本体没有执行脚本或自动安装功能；仓库中的检查程序�
 实际指令迭代和局限见[长程 Loop 评估报告](evals/LONG_HORIZON_REPORT.md)。用户随后指定的
 Luna 使用冻结 v3，作为[独立追加批次](evals/LUNA_LONG_HORIZON_REPORT.md)记录。
 
-最终 v4 按用户要求进一步明确：保留模型原有判断，避免强制流程；改善按预先确定的用户目标
+上一轮最终 v4 按用户要求进一步明确：保留模型原有判断，避免强制流程；改善按预先确定的用户目标
 衡量，规模能力、峰值资源与后续响应可以优先于小规模计时。v4 只新增静态核对，实际执行
 证据覆盖到 v3。小样本结果混合，尚未证明在大多数任务上有收益或保证能力不下降。
 

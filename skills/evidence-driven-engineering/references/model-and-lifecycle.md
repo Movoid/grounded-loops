@@ -76,10 +76,12 @@ Deadline checks must precede destructive cache eviction when eviction is useful 
 Commit “checked,” “attempted,” coverage and invalidation flags only after the corresponding work
 completes. Interrupted validation must leave the same request retryable.
 
-Test an interruption followed by a retry with enough resources, not just the interruption itself.
-Test cross-mode or cross-request cache pressure. Shared reusable state should not prevent a new
-objective from obtaining a small valid result. Charge retained ownership consistently through
-temporary resets; configured memory ceilings alone do not verify this.
+Follow a failed operation through its recovery and the next normal success. Catching an exception
+does not undo staged writes or queued notifications: establish which state is committed, retained,
+discarded or still owned before a later commit/callback can observe it. Check an interruption followed
+by a retry with enough resources, and cross-mode/request pressure. Shared reusable state should not
+prevent a new objective from obtaining a small valid result. Charge retained ownership consistently
+through temporary resets; configured memory ceilings alone do not verify this.
 
 Separate expensive preparation from publication. Publication reads completed, immutable results and
 current allowed presentation inputs; it should not silently restart missing work or scan a huge

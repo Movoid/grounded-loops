@@ -110,34 +110,6 @@ fixture average is not a measured user-population expectation.
 
 ## When the artifact being improved is a skill or workflow
 
-Match validation effort to the change and the user's time/cost budget. Source tracing, structure
-checks, a few discriminating scenarios and a focused instruction review can be enough for a
-methodological revision. Label those as lightweight checks, not executed engineering outcomes.
-Use the paired task procedure below when the decision needs behavioral evidence and that work is
-authorized; it is not a required ceremony for every edit. Preserve earlier evidence rather than
-rerunning an unaffected large suite.
-
-Give a fresh executor a realistic request, raw inputs and the skill snapshot. Keep expected answers,
-grading rubrics and the author's diagnosis outside executor context. A comprehension question tests
-explanation; an artifact-producing task tests use. Keep their results separate.
-
-Freeze the compared conditions, run identical tasks in isolated output directories and use
-the same execution conditions. For a with/without-skill question, provide the same task, tools and
-constraints to both arms; only the skill arm receives its explicit snapshot and conditional references.
-Do not substitute old/new instructions for that comparison. An old/new question is a separate design.
-Keep protocol decisions and expected answers outside executor context. Inspect artifacts and actual checks,
-not just an executor's final claim. Preserve transcripts or worklogs, noting their different strength
-of evidence, and report unavailable token/timing data as unavailable.
-
-Judge observable outcomes rather than wording or mandatory step counts. Use an independent grader
-for evidence-based assertions. Compare anonymously labeled outputs for qualitative differences, and
-allow a tie. One run per case is a smoke test, not proof of a broad skill advantage. If the revision
-changes after those results, identify it and rerun affected checks without relabeling them unseen.
-
-For a long-horizon loop, inspect evidence-linked decisions across stages: whether the executor
-constructs a usable oracle, selects a subsequent question from its own results, retains a best version,
-reassesses the integrated outcome and justifies its stopping point. A short task can reveal these
-behaviors but cannot establish hours of unattended reliability. Do not score iteration counts,
-document length, technique names or repeated use of "loop" as quality. A meaningful rejection or
-an early well-supported stop can be better than more edits. Audit claims against runnable artifacts
-and raw results; distinguish observed actions from self-reported worklogs and unavailable transcripts.
+The comparison procedure lives in [Independent review and forward tests](independent-review.md).
+Use the quantitative controls above where relevant; do not duplicate that procedure or require a
+behavioral campaign for a routine instruction edit.

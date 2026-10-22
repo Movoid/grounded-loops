@@ -23,17 +23,17 @@
 
 ## 内容对应关系
 
-| 原章节经验 | Skill 中的落点 |
+| 原章节经验 | 当前入口与按需参考 |
 | --- | --- |
-| 目标、约束、现有架构和基线 | §1 |
-| 优先已有实现和库，避免基础设施不断扩张 | §1 |
-| 按问题与检索结果选用 Asta、Exa、paper-search，核对原始研究及适用假设 | §2 |
-| 真实行为、配置与缓存造成的模型偏差 | §2；model-and-lifecycle |
-| 隔离原型、小规模正确性与实际规模验证 | §3 |
-| 公平比较、完整流程、预算和统计口径 | §4；experiments |
-| 独立复算、保留失败、源码与输出身份 | §4；experiments |
-| 新上下文盲审、并行分工、复现和持续修正 | §5；independent-review |
-| 复用工程结构，核对测量版与交付版 | §6 |
+| 目标、约束、现有架构和基线 | 入口的工作 Loop；long-horizon-loops |
+| 优先已有实现和库，避免基础设施不断扩张 | 入口的完整修复与已有资产复用；architecture-and-scale |
+| 按问题与检索结果选用 Asta、Exa、paper-search，核对原始研究及适用假设 | 入口的疑点选择；model-and-lifecycle |
+| 真实行为、配置与缓存造成的模型偏差 | model-and-lifecycle |
+| 隔离原型、小规模正确性与实际规模验证 | architecture-and-scale；experiments |
+| 公平比较、完整流程、预算和统计口径 | experiments |
+| 独立复算、保留失败、源码与输出身份 | experiments；long-horizon-loops |
+| 新上下文盲审、并行分工、复现和持续修正 | independent-review |
+| 复用工程结构，核对测量版与交付版 | 入口的集成检查；experiments |
 
 ## 项目经验的证据入口
 
@@ -164,4 +164,30 @@ https://openjdk.org/jeps/448 。有公开回退不等于所有平台性能已验
 用户随后强调 Skill 应保留原有能力、争取多数任务收益，并提醒大规模初始化的能力边界
 可能比小规模吞吐更重要。最终 v4 因此澄清按需使用、直接解题与预先声明的规模／资源／
 延迟取舍；没有为已有失利假设未测收益，也没有追加工程执行。静态覆盖检查不证明模型
-效果。分发入口172行／12519UTF-8字节，六个参考按条件加载；完整七文件60982字节。
+效果。当时的v4快照入口172行／12519UTF-8字节，六个参考按条件加载；历史七文件合计60982字节。
+该数字对应本轮修改前的Git快照；当前v8入口66行／4694UTF-8字节，七文件合计51314字节。
+
+## 2026-10-23：困难任务与目的导向的候选修订
+
+后续仅以用户指定的 `Conpera-GPT/gpt-5.6-luna` 做模型对照。候选入口按用户要求精简，
+将流程作为服务于结果和证据的可选决策工具；明确区分自选方法失败与技术假设失败。
+困难开发题借鉴模组的所有权、缓存、测量及规模交互，采用独立检查和保留原始失败的协议。
+本轮仍未证明多数任务收益；开发题不能代替新任务确认，详细状态记录在评估报告中。
+
+同日按用户建议阅读 [Ponytail Skill](https://github.com/DietrichGebert/ponytail/blob/main/skills/ponytail/SKILL.md)
+及其 [2026-10-07 基准报告](https://github.com/DietrichGebert/ponytail/blob/main/benchmarks/results/2026-10-07-agentic.md)，
+均为当日可变 `main`，未安装或执行外部内容。借鉴完整调用链、最小完整改动和复用既有机制，
+并以本地失败后残留状态被后续提交的反例提出候选改进。该项目报告的成本与代码量收益
+不等于多数任务正确性提高，也没有复现或转移为本 Skill 的效果结论。
+
+## 一手写作指南复核
+
+2026-10-23，按用户要求先暂停新题，复核当前 [OpenAI skill-creator](https://github.com/openai/skills/blob/main/skills/.system/skill-creator/SKILL.md)、[OpenAI Skill 指南](https://developers.openai.com/codex/skills/)、[Anthropic 编写最佳实践](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices)、[Anthropic skill-creator](https://github.com/anthropics/skills/blob/main/skills/skill-creator/SKILL.md)、[Agent Skills 规范](https://agentskills.io/specification)及 [OpenAI eval-skills](https://developers.openai.com/blog/eval-skills)。链接是当日可变网页／主分支；提取文本、哈希及逐项判断保存在 `artifacts/evidence-driven-engineering-evaluation/iteration-7-luna/authoring-research/`，未安装或执行外部脚本。
+
+本次重点是专注一个工作目标、只补非显然的知识／机制、按风险给自由度、解释目的及按需加载。入口行数符合建议不等于效果成立，Codex／Claude 指南也不证明对 Luna 的收益。实际读取轨迹与 token 数据缺失，不将退步归因于未经验证的上下文负担。
+
+随后冻结v8的66行入口与六份参考，完成已知题诊断、新题确认、同一项目的两阶段接续及第三阶段
+大规模重复查询优化。结果有局部回归资产优势、平局及混合计时，没有证明多数任务收益。当前源码
+收拢为这套实际测试包，安装版本不变；保持原失败和各候选身份，不宣称精简导致改善或效果已达标。
+逐轮证据与暂停边界见 [当前记录](evals/CONTINUOUS_REPORT.md)；本机 iteration11/report.md、summary.json
+保留第三阶段完整口径。没有修改或继续优化源模组，也未增加外部工具权限。

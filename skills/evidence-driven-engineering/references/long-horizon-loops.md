@@ -5,20 +5,18 @@ each result changes what to do next. Repeating edits, tests or reviews without n
 not establish progress. The loop extends available engineering effort; it does not overcome an
 incorrect oracle, inaccessible evidence or the model's blind spots by repetition alone.
 
+Keep the purpose stable while adapting the machinery: usable outcomes, preserved invariants and
+evidence that changes the next decision. A self-chosen script or sequence may be replaced by an
+equivalent check when it fails; explicit requirements and authorization remain binding. Diagnose
+setup failure separately from a rejected technical idea, and keep both the failure and the reason
+the replacement answers the original question. Evaluate the effect of a workflow change through
+completed work.
+
 ## Build a loop appropriate to the outcome
 
-Translate the request into a compact working contract. Reuse project notes when possible:
-
-```text
-Outcome and primary measure; acceptance or improvement objective:
-Invariants, supported environments and unacceptable tradeoffs:
-Best accepted baseline and reproducible input identities:
-Oracle/independent checks; actual workflow and omitted costs:
-Authorized data, operations, delegation and resource budget:
-Current uncertainty; cheapest discriminating experiment:
-Next candidates ranked by expected benefit, uncertainty and cost:
-Continue, reject, escalate or stop evidence:
-```
+Use existing project notes for a compact contract: outcome and priorities; invariants/environment;
+recoverable baseline and input identities; checks and omitted costs; authorized resources; next
+uncertainty and stopping evidence. Record only fields needed to resume or decide, not a form to fill.
 
 Choose a verification path before scaling execution. Exercise a known baseline and a small case
 whose answer can be derived independently; confirm the check detects a meaningful error. Determine
@@ -40,11 +38,9 @@ benefit before prioritizing a kernel. For correctness, use the first reproducibl
 architecture, examine scale, ownership and representation costs. Update the queue after every
 material result: a previously secondary stage can become the next limit.
 
-Consider elimination of repeated work, a different representation or public bulk operation, locality,
-batching, an adapted existing implementation and bounded concurrency where applicable. These are
-hypotheses, not a mandatory tour of techniques. Prefer the cheapest experiment that separates
-plausible explanations. When several local attempts fail, reconsider the abstraction or evidence
-boundary instead of making near-identical tweaks. A user need not supply the next suspected cause.
+Prefer the cheapest discriminating action. The performance reference covers candidate mechanisms;
+do not tour them mechanically. When local attempts stall, reconsider representation or the evidence
+boundary rather than make near-identical tweaks. The user need not supply the next suspected cause.
 
 For each selected question:
 
@@ -52,9 +48,8 @@ For each selected question:
    could change and which constraints must hold; retain the current accepted baseline.
 2. Prototype the minimum change and check it against an independent calculation or public contract.
    Include relevant unfavorable cases and failures. Save rejected results as information.
-3. Challenge substantial changes with a fresh reviewer or independent tests. Supply requirements
-   and raw inputs before author conclusions. Reproduce findings; reviewer agreement is not an oracle.
-   If delegation is unavailable or disproportionate, use explicit local checks and state the gap.
+3. Challenge substantial changes with independent checks or authorized review. Review details live
+   in the independent-review reference; agreement is not an oracle.
 4. Integrate only the supported scope, verify the evaluated identity and remeasure the actual
    outcome. A microbenchmark winner is still a candidate. Keep a useful accepted version recoverable.
 5. Reprofile or otherwise reevaluate the integrated result, revise priorities and choose the next
@@ -84,18 +79,23 @@ discarding difficult inputs, weakening freshness/correctness or silently moving 
 
 ## Checkpoint so work survives interruptions
 
-After a meaningful round, retain source/input identities, actual commands and raw results, decision
-and limitations, best accepted version, failed candidates, pending jobs and the next concrete step.
-Design intermediates for later rounds before producing them: give fixtures, adapters, oracles,
-drivers and snapshots stable contracts, identities, limits and reproduction entry points. See
-[Architecture and scale](architecture-and-scale.md) for asset design, validation and scoped cleanup.
-Keep expensive fixtures once and reference them; remove regenerable outputs only within authorized
-cleanup scope. Keep enough evidence to reconstruct decisions without retaining every temporary copy.
+Retain a compact resume state: best version, source/input identities, evidence entrypoints, decision,
+unresolved risks, pending jobs and next action. Asset contracts, canonical inputs and scoped cleanup
+live in [Architecture and scale](architecture-and-scale.md); link them instead of copying their contents.
 
 On resumption, reconcile completed and pending work against artifacts. Do not restart completed
 experiments, launch duplicates, overwrite a frozen run or treat a background completion as a new
 task. Follow the harness's wait/notification contract and continue the existing objective. A durable
 checkpoint is not an autonomous scheduler: do not claim the agent runs after its session terminates.
+
+## Maintain knowledge rather than an accumulating diary
+
+Keep current guidance separate from raw execution evidence. Put behavior, constraints, consequential
+decisions, verification entrypoints and unresolved limits in the knowledge base; keep raw attempts
+under experiment identities. After code changes, replace stale algorithm, complexity, ownership and
+measurement claims against final source, including comments/docstrings. Merge duplicate guidance;
+delete superseded content rather than append another correction. Preserve history in Git or evidence.
+Finish a substantial round by consolidating what the next reader needs, not by adding every event.
 
 ## Stop with a decision, not a ritual
 

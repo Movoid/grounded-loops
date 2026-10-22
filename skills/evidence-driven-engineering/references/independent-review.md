@@ -58,23 +58,18 @@ reviewer can discover a test-driver defect or an assumption problem outside the 
 Label each finding as demonstrated, supported concern or unresolved; ask what evidence would
 settle it. Do not add speculative fixes for every unverified concern.
 
-## Coordinate and reconcile
+## Reconcile
 
-Give research agents different candidate methods or risk areas, with separate output directories.
-Assign write ownership explicitly and keep expensive measurement jobs from competing for resources.
-Freeze inputs before comparing agents' variants. Have each report inspected versions, evidence,
-limitations and next unresolved question.
-
-Verify returned artifacts rather than trusting summaries. Reproduce a material finding or trace
-the demonstrated source path. Resolve disagreement against the same source and inputs. Repair
-causes through existing mechanisms, add focused regression cases and rerun affected checks.
-
-After a substantial correction, independently recheck the failure and adjacent ownership behavior.
-Fresh-context reviewers can inspect the wider result without the prior explanation. Keep finding
-dispositions: fixed, rejected with evidence, deferred or unresolved. Stop when acceptance is met;
-request another pass only for a concrete remaining risk or new change.
+Inspect returned artifacts, resolve disagreement against the same source and reproduce material
+findings. Repair causes through existing mechanisms with focused regressions. After substantial
+corrections, independently check the failure and adjacent risks. Keep dispositions (fixed, rejected
+with evidence, deferred or unresolved); another pass needs a concrete question rather than reassurance.
 
 ## Test behavior rather than rehearsal
+
+Match effort to the change and user's budget. Lightweight structure/source review can suffice for
+routine instruction edits; label it accordingly. Preserve earlier evidence rather than repeat an
+unaffected suite. A comprehension answer tests explanation; an artifact-producing task tests use.
 
 When validating instructions, give executors realistic requests and raw artifacts. Ask them to
 complete the work within a bounded local environment. Preserve the resulting files and actual
@@ -109,3 +104,8 @@ cost and worse final outcomes, not just better records. Define benefit from each
 including capability at scale where relevant. A few selected tasks cannot establish improvement on
 most tasks; broaden independent task coverage before making that claim. Do not tune repeatedly on
 the same losing example and call the resulting development success a general regression guarantee.
+
+For loop behavior, inspect evidence-linked next decisions, an accepted version, integrated checks
+and a justified stop; round counts and elaborate records are not success measures. Short tasks cannot
+establish hours of unattended reliability. Audit comments and notes against actual implementation
+and raw evidence; preserve the distinction between observed actions and self-reported worklogs.
