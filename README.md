@@ -1,7 +1,8 @@
 # evidence-driven-engineering
 
-面向复杂工程任务的方法论 Skill：在选定表示和接口前核算可信规模下的成本，调查已有实现，
-再用适当的原型、测量和独立审查修正方案，最后核对集成与交付版本。经验来自
+面向复杂工程任务的方法论 Skill：主动构建并持续推进可验证的长程 Loop，按实际瓶颈选择
+性能方法，在选定表示和接口前核算可信规模下的成本。用原型、测量和独立审查修正方案，
+核对集成与交付版本，并从一开始设计可复用的中间资产。经验来自
 praying-skeleton-locator 的开发与算法研究，正文已经整理为通用流程。
 
 ## 结构
@@ -14,6 +15,8 @@ evidence-driven-engineering/
 │   └── evidence-driven-engineering/
 │       ├── SKILL.md
 │       └── references/
+│           ├── long-horizon-loops.md
+│           ├── performance-mechanisms.md
 │           ├── architecture-and-scale.md
 │           ├── experiments.md
 │           ├── model-and-lifecycle.md
@@ -23,6 +26,8 @@ evidence-driven-engineering/
     ├── REPORT.md
     ├── ARCHITECTURE_REPORT.md
     ├── FLASH_ARCHITECTURE_REPORT.md
+    ├── LONG_HORIZON_REPORT.md
+    ├── LUNA_LONG_HORIZON_REPORT.md
     ├── architecture-cases.json
     ├── evals.json
     ├── comprehension.json
@@ -30,15 +35,15 @@ evidence-driven-engineering/
     └── files/
 ```
 
-入口是英文 [SKILL.md](skills/evidence-driven-engineering/SKILL.md)，包含六个决策阶段。
-架构与规模、量化实验、模型与异步生命周期、独立审查的细节拆为四个参考文件，按任务读取。
+入口是英文 [SKILL.md](skills/evidence-driven-engineering/SKILL.md)，包含构建工作 Loop 和六个决策阶段。
+长程自主迭代、性能技术、架构与规模、量化实验、模型与异步生命周期、独立审查拆为六个参考文件，按任务读取。
 Skill 本体没有执行脚本或自动安装功能；仓库中的检查程序只服务于其评估材料。
 
 ## 使用
 
 将 `skills/evidence-driven-engineering` 放入所用 agent 支持的 Skill 目录即可。
 当前源码位于 `~/Dev/Agent/custom-skills/evidence-driven-engineering`。
-本次修订只更新此处源码及旧 AGENTS 入口，没有执行全局安装或修改模型配置。
+当前修订只更新此处源码和评估材料，没有执行全局安装或修改模型配置；旧 AGENTS 入口的迁移记录见来源文件。
 
 适用于复杂实现、规模增长、陌生系统、算法选择、性能优化、重要故障及需要独立审查的修改。
 简单编辑按影响执行相应检查。具体工具的命令、参数和权限要求仍由对应的工具 Skill 提供；
@@ -66,5 +71,15 @@ Skill 本体没有执行脚本或自动安装功能；仓库中的检查程序�
 随后按用户授权，以指定 Flash 模型对两个小工程任务分别执行旧版／修订版各一次。
 公开检查均通过；源码复核及补充检查记录了局部差异，没有发现需继续改写指令的通用缺口。
 输入、独立检查、匿名审查和结论限制见[小样本工程对照](evals/FLASH_ARCHITECTURE_REPORT.md)。
+
+2026-10-23 的主题是长程 Loop：主动构建验证路径、根据结果选择下一步、设计可复用中间
+资产、修复实验自身并记录停止证据。配套的两个新轻量任务分别进行有 Skill／无 Skill 对照，
+不沿用旧版／新版比较。原始工程经验与验证来源继续记录在 SOURCES；当前 Flash 批次结果、
+实际指令迭代和局限见[长程 Loop 评估报告](evals/LONG_HORIZON_REPORT.md)。用户随后指定的
+Luna 使用冻结 v3，作为[独立追加批次](evals/LUNA_LONG_HORIZON_REPORT.md)记录。
+
+最终 v4 按用户要求进一步明确：保留模型原有判断，避免强制流程；改善按预先确定的用户目标
+衡量，规模能力、峰值资源与后续响应可以优先于小规模计时。v4 只新增静态核对，实际执行
+证据覆盖到 v3。小样本结果混合，尚未证明在大多数任务上有收益或保证能力不下降。
 
 迁移对应关系和项目证据入口见 [SOURCES.md](SOURCES.md)。

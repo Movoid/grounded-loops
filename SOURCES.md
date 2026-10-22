@@ -107,7 +107,7 @@ https://arxiv.org/abs/1606.01530 。论文属于项目算法证据；本 Skill �
 | [缓存加载对照](/home/MoonVoid/Dev/Agent/workspace/artifacts/ghost-seek-l5-area/cache-loading/report.md) | 首次构建、已有工件加载与每次验证分开计量；预计算文件解码不是原始构建工作的同口径加速。 |
 | [3.1.0 数据库工作流:74](/home/MoonVoid/Dev/Agent/workspace/artifacts/ghost-seek-section-scale/report.md:74) | 合理的键顺序、真实批量事务及完整调用组合决定选型；当前混合工作流的 SQLite/DuckDB 数据不产生通用数据库排名。 |
 | [四个交错访问窗口:119](/home/MoonVoid/Dev/Agent/workspace/artifacts/ghost-seek-section-scale/report.md:119) | 从真实遍历推导有界工作集，512次逻辑请求中SELECT256→8；保留五键替换及资源开销，没有通用四窗口规则。 |
-| [有限先验与观测适配:10](/home/MoonVoid/Dev/Agent/workspace/artifacts/ghost-seek-no-feedback/integration-report.md:10) | 有限先验、真实有效负观测及首次正观测交接让现有两目标复用；没有添加新传感器档位，也不把未观测当成零。这里只引用当时的阶段模型，不把旧等待政策推广成通用规则。 |
+| [有限先验与观测适配（归档入口）](/home/MoonVoid/Dev/Agent/workspace/artifacts/praying-skeleton-locator-assets/README.md#历史与清理记录)；归档成员 `ghost-seek-no-feedback/integration-report.md:10` | 有限先验、真实有效负观测及首次正观测交接让现有两目标复用；没有添加新传感器档位，也不把未观测当成零。这里只引用当时的阶段模型，不把旧等待政策推广成通用规则。 |
 
 正文采用这些证据支持的决策过程，强调提前识别表示成本对能力边界的影响。引用数字各自
 保留磁盘、常驻内存、峰值与计时口径，单次游戏成功作为使用反馈记录。历史评估输入和旧结果保留，
@@ -126,3 +126,42 @@ https://arxiv.org/abs/1606.01530 。论文属于项目算法证据；本 Skill �
 约79.2%派生缓存命中的轮次仍经过约699秒才完成地形；来源取得、分类与校验仍发生。
 该证据支持架构参考中冷构建、暖复用、来源校验及完整管线分开计量的既有要求，没有锁定
 单一瓶颈，也没有把用户报告的SQLite增长速率当成设备吞吐测量。未操作游戏或数据库。
+
+## 2026-10-23：长程 Loop、性能方法与可复用资产
+
+用户要求 agent 主动构建高质量的迭代路径，自行选择下一项实验并持续推进到有证据的停止点；
+同时回看整个任务，不局限于 SIMD 和并行化。资产复用前置到首次生成中间产物时，而非只做事后整理。
+本轮仍只修改源码仓库，不安装 Skill、不改模型或用户游戏配置，不继续优化 mod。
+
+| 已回看的工程证据 | 通用方法和适用边界 |
+| --- | --- |
+| `artifacts/ghost-seek-terrain-loop/report.md`、`artifacts/ghost-seek-terrain-bulk/report.md` | 根据当前瓶颈主动排实验，逐轮验证、审查、集成、再测；保留失败与暖缓存退步，停止不是证明全局最优。 |
+| `artifacts/ghost-seek-terrain-profile-3.1.2/live-capture-report.md`、`artifacts/ghost-seek-terrain-profile-3.1.4/analysis.json` | 用真实任务校准代理测量；嵌套计时不能相加，JFR 样本不是精确 CPU 占比，统计分配权重不是保留堆。 |
+| `artifacts/ghost-seek-terrain-latency-3.1.2/report.md`、`artifacts/ghost-seek-terrain-latency-3.1.3/report.md` | 先减少重复获取、分类、分配；新鲜输入的精确复用不等于跳过来源验证；最末元素变化纳入不利场景。 |
+| `artifacts/ghost-seek-terrain-simd/review-reconciliation.md`、`artifacts/ghost-seek-terrain-bulk/review-reconciliation.md` | 公开 bulk API、可选 JIT intrinsic、SWAR 和已观测指令分开；用完整邻接覆盖、双段分界及逐通道穷举验证，而非只测几个改动元素。 |
+| `artifacts/ghost-seek-terrain-bulk/full-v1/results.json`、`artifacts/ghost-seek-terrain-bulk/warm-v1/results.json` | 内核跟完整流水线分开；限制一次有明确问题的后续测量，保留暖读退步，不能反复试到胜出。 |
+| `artifacts/ghost-seek-terrain-parallel/stop-receipt.md` | 夹具初始化超时不产生并行扩展性结论；定位失败阶段后区分暂停方案与技术失败，没有编造成功并行化经验。 |
+| `artifacts/ghost-seek-terrain-loop/cache-review-reconciliation.md` | 代理审查的算术、前提和资源推导需复核；主文件上限／缓存设置不等于全部日志、原生或瞬时内存上限。 |
+| `artifacts/ghost-seek-memory-3.1.1/report.md` | 配置上限、入场额度、实际所有权和可新增空间分开；保护性拒绝不证明真实 OOM，不能重复收取已占用内存。 |
+| `artifacts/praying-skeleton-locator-assets/README.md`、`artifacts/praying-skeleton-locator-assets/assets.json`、清理 receipts | 设计规范化输入、夹具、驱动、快照和结果的复用契约；保留原始资产及失败知识，派生缓存经授权和清单核验后清理。 |
+| `artifacts/ghost-seek-section-scale/optimization/comparison/execution-profile-note.md` | 性能工具的默认采集可能包含越界元数据；先检查必要事件和数据边界，原始排除与返工仍留在分母。 |
+
+相对路径仍以 `/home/MoonVoid/Dev/Agent/workspace/` 为根。它们用于溯源，分发后的 Skill 不依赖本地项目。
+从源头设计资产契约是对上述实际反复复用与后期清理成本的前瞻性归纳，不声称原项目一开始就完整执行了它。
+标准库机制另参考 OpenJDK 21u `ArraysSupport` 和 JEP 448：
+https://github.com/openjdk/jdk21u/blob/master/src/java.base/share/classes/jdk/internal/util/ArraysSupport.java 、
+https://openjdk.org/jeps/448 。有公开回退不等于所有平台性能已验证；窄化跨平台范围必须取得用户授权。
+
+本轮新建两个轻量合成任务，指定 `DeepSeek/deepseek-flash` 各执行有／无 Skill 一次，共四次；
+另做独立契约检查和匿名产物审查。它们是受作者设计影响的开发评估，不代表未知任务分布，
+不能证明近乎无限迭代、长期可靠性或总体模型排名。冻结协议与输入位于
+`artifacts/evidence-driven-engineering-evaluation/iteration-5-loop/`，结果与实际指令迭代见
+[长程 Loop 记录](evals/LONG_HORIZON_REPORT.md)。随后按用户指定，以
+`Conpera-GPT/gpt-5.6-luna` 和冻结 v3 指令复用相同任务、检查器及驱动，再执行四次任务，
+单独记录在 [Luna 追加批次](evals/LUNA_LONG_HORIZON_REPORT.md)；两批指令快照不同，不合并
+为模型比较。两批均保留混合结果，没有通过反复改规则或补跑来制造总体优胜。
+
+用户随后强调 Skill 应保留原有能力、争取多数任务收益，并提醒大规模初始化的能力边界
+可能比小规模吞吐更重要。最终 v4 因此澄清按需使用、直接解题与预先声明的规模／资源／
+延迟取舍；没有为已有失利假设未测收益，也没有追加工程执行。静态覆盖检查不证明模型
+效果。分发入口172行／12519UTF-8字节，六个参考按条件加载；完整七文件60982字节。

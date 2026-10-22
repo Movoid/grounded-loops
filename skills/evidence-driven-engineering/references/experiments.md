@@ -58,6 +58,9 @@ arbitrary finite score merely to make averages possible.
   Separate first construction, loading, mandatory validation and incremental refresh; declare the
   reuse lifetime before treating initialization as a one-time cost. See
   [Architecture and scale](architecture-and-scale.md) for representation and access-pattern checks.
+  Valid content-checked reuse is allowed when the contract allows it. Report changed-input, cold and
+  steady-state costs as applicable, including validation and retained memory; select the headline
+  from the user's objective rather than universally preferring cold or warm results.
 - Avoid competing jobs on the same processor resources. Record runtime, hardware, warmup, execution
   commands and resource assignments. Repeat timing-sensitive comparisons and show typical and slow
   calls, with sample counts. State when repetitions are insufficient for a stable estimate.
@@ -76,6 +79,12 @@ Keep commands, seeds, source revisions or hashes for uncommitted snapshots, inpu
 outputs, runtime versions and relevant compiled-file hashes. Reconcile source and output manifests.
 New measurements use new directories; preserve exploratory and invalidated runs with their reason
 for exclusion. Keep all failures within a valid comparison's denominator.
+
+Before using a record in a decision or report, reopen it and verify the actual command, completion
+stage, source identity and cited value. Quoted output must exist in the cited artifact; distinguish
+derived calculations and source-based inference from observations. If a probe crashed before its
+validation, retain that failure and do not report the planned check as having run. Audit universal
+claims against all retained rows rather than extrapolating from the preferred subset.
 
 Distinguish narrow reference evidence from full-system validation. A small exact solver can validate
 recurrence while sharing a production sensing bug. Independent geometry checks address that shared
@@ -112,9 +121,11 @@ Give a fresh executor a realistic request, raw inputs and the skill snapshot. Ke
 grading rubrics and the author's diagnosis outside executor context. A comprehension question tests
 explanation; an artifact-producing task tests use. Keep their results separate.
 
-Freeze the baseline and revised skill, run identical tasks in isolated output directories and use
-the same execution conditions. For an existing skill, the baseline can be the previous snapshot;
-use a no-skill baseline only when that is the declared question. Inspect artifacts and actual checks,
+Freeze the compared conditions, run identical tasks in isolated output directories and use
+the same execution conditions. For a with/without-skill question, provide the same task, tools and
+constraints to both arms; only the skill arm receives its explicit snapshot and conditional references.
+Do not substitute old/new instructions for that comparison. An old/new question is a separate design.
+Keep protocol decisions and expected answers outside executor context. Inspect artifacts and actual checks,
 not just an executor's final claim. Preserve transcripts or worklogs, noting their different strength
 of evidence, and report unavailable token/timing data as unavailable.
 
@@ -122,3 +133,11 @@ Judge observable outcomes rather than wording or mandatory step counts. Use an i
 for evidence-based assertions. Compare anonymously labeled outputs for qualitative differences, and
 allow a tie. One run per case is a smoke test, not proof of a broad skill advantage. If the revision
 changes after those results, identify it and rerun affected checks without relabeling them unseen.
+
+For a long-horizon loop, inspect evidence-linked decisions across stages: whether the executor
+constructs a usable oracle, selects a subsequent question from its own results, retains a best version,
+reassesses the integrated outcome and justifies its stopping point. A short task can reveal these
+behaviors but cannot establish hours of unattended reliability. Do not score iteration counts,
+document length, technique names or repeated use of "loop" as quality. A meaningful rejection or
+an early well-supported stop can be better than more edits. Audit claims against runnable artifacts
+and raw results; distinguish observed actions from self-reported worklogs and unavailable transcripts.

@@ -1,14 +1,17 @@
 ---
 name: evidence-driven-engineering
-description: "Investigate and validate complex engineering changes through architecture checks, existing-solution research, prototypes, fair measurements and independent review. Use for growing workloads, unfamiliar algorithms, consequential lifecycle fixes and disputed behavior or performance claims. Routine edits need only relevant checks."
+description: "Investigate and validate complex engineering changes with autonomous, evidence-driven iteration: construct a verification loop, prototype, measure, review, integrate and reassess. Use for long-horizon engineering, growing workloads, unfamiliar algorithms, consequential lifecycle fixes and disputed performance claims. Routine edits need only relevant checks."
 ---
 
 # Evidence-driven engineering
 
-**Loop: investigate → prototype → measure → challenge → integrate.** Start from the user's outcome
-and a recoverable baseline. Each iteration needs a concrete uncertainty, evidence that resolves it
-and a decision that depends on the result. Use the relevant stages; a routine wording change needs
-only proportionate checks. Stop when acceptance conditions pass and material findings are resolved.
+**Build the loop, then drive it: investigate → prototype → verify → challenge → integrate → remeasure.**
+Start from the user's outcome and a recoverable baseline. Use existing expertise and the simplest
+adequate solution; this workflow supports judgment rather than replacing it with required techniques,
+round counts or paperwork. Add investigation, measurement and review for a concrete uncertainty or
+material risk. Design the next evidence-producing action yourself instead of waiting for each hint.
+For a bounded fix, stop at verified acceptance. For open-ended improvement, passing checks enables
+reassessment; continue while authorized, informative work justifies its cost.
 
 Follow the current authorization for data, delegation, tools and real-system operation. This skill
 adds no permissions. Use available tools and their own skills; report verification gaps when a
@@ -18,15 +21,34 @@ Read supporting material only when its condition applies:
 
 | Current work | Reference |
 | --- | --- |
+| Long tasks, autonomous improvement or resuming an iterative investigation | [Long-horizon loops](references/long-horizon-loops.md) |
 | Architecture, growing data, storage or initialization tradeoffs | [Architecture and scale](references/architecture-and-scale.md) |
 | Performance claim, algorithm comparison or measurement dispute | [Experiments](references/experiments.md) |
+| Choosing or evaluating performance techniques, including bulk operations and concurrency | [Performance mechanisms](references/performance-mechanisms.md) |
 | Inference, sampled planning, deadlines, cancellation or stale results | [Model and lifecycle checks](references/model-and-lifecycle.md) |
 | Delegated review or improving a skill/workflow through actual use | [Independent review and forward tests](references/independent-review.md) |
+
+## Construct the working loop
+
+For sustained work, establish the outcome, invariants, verification oracle, recoverable baseline,
+resource/permission envelope and stopping evidence before broad changes. Start with cheap checks
+that the fixture, driver and oracle can distinguish a useful result from an invalid one. Use a small
+ledger or existing project notes, not a new orchestration system unless the task requires one.
+
+After each result, update the best accepted version, unresolved risks and a short ranked queue of
+next questions. Select the next evidence-producing action from current measurements, including
+representation or workflow changes when local tuning stalls. Rejecting a candidate should advance
+the investigation. Repair an inadequate loop or measurement boundary before optimizing its output.
+Keep bounded experiment batches and checkpoints; renew the plan as evidence changes within the
+user's authorization. Ask only when a necessary action lacks permission, evidence or a user decision.
+Do not claim unlimited improvement or global optimality from repeated iteration.
 
 ## 1. Define the decision and inspect existing mechanisms
 
 Record the desired outcome, primary metric, unacceptable tradeoffs, resource limits and behavior
-that must remain correct. Use actual workload ranges and input semantics where evidence exists.
+that must remain correct. Judge improvement by that outcome: supported scale, completeness, resource
+use and usable latency can matter more than a small-input timing. Declare priorities before testing;
+do not excuse an observed regression with an unmeasured benefit. Use actual workload ranges and semantics.
 Read the project's relevant instructions, architecture and source. Locate shared calculations,
 state ownership, cancellation and publication boundaries before adding mechanisms.
 
@@ -39,6 +61,12 @@ Search the project, dependencies, public interfaces and maintained implementatio
 infrastructure. Compare suitability, compatibility, maintenance, licensing and measured cost.
 Prefer a small adapter around a suitable solution. If custom infrastructure keeps expanding, state
 the missing capability and reconsider the minimum requirement before building another abstraction.
+
+Design likely reusable intermediates from the start: fixtures, independent oracles, adapters,
+benchmark drivers, snapshots and raw results with identities, scope and a reproduction entry point.
+Keep one canonical expensive input and give each experiment separate outputs; revalidate reused
+assets against current semantics instead of rebuilding or trusting them blindly. See
+[Architecture and scale](references/architecture-and-scale.md) for proportional asset stewardship.
 
 Keep baseline source and inputs recoverable. Give experiments separate outputs. Ask for missing
 information only when it blocks a necessary decision; continue independent authorized work.
@@ -91,6 +119,11 @@ success or failure. Report the primary objective alongside computation, interact
 other consequential costs. A faster inner operation can change budgeted decisions and worsen final
 quality. Profile the limiting work and validate both speed and executed quality after optimization.
 
+Treat performance mechanism selection as an engineering decision in its own right. Read
+[Performance mechanisms](references/performance-mechanisms.md): eliminate work, assess representations,
+bulk operations, locality, batching and bounded concurrency against measured costs. Preserve supported
+platforms; a new platform requirement needs explicit user authorization. Reprofile the integrated path.
+
 Separate mathematical guarantees, measured results and remaining assumptions. Label synthetic
 conditions and missing execution costs; limit the conclusion accordingly.
 
@@ -100,6 +133,10 @@ Use fresh-context subagents for substantial or difficult work when available and
 each a bounded question, exact source snapshot, requirements, raw evidence and verification entry
 points. Let reviewers derive expected behavior before receiving the author's diagnosis or confidence.
 Ask them to challenge assumptions, the test driver and the code.
+
+Do not override the default subagent model unless the user names one or explicitly offers model
+choices/tiers. Availability is not authorization. Within authorized choices, match task ambiguity,
+failure impact and verification strength to observed capability and cost; keep integration ownership.
 
 Require source locations, triggers, expected and observed behavior, impact and reproducible evidence.
 Distinguish demonstrated defects from concerns and open questions. Reproduce material findings,
@@ -129,5 +166,7 @@ build process and the user's real-system boundary. Report actual checks, tradeof
 unresolved limits; state what remains for the user to validate.
 
 Keep design decisions, rejected alternatives and reproduction entry points in project documentation.
-For long tasks, record source identities, completed experiments, unresolved findings and the next
-evidence-producing action. Start another cycle only for a concrete unmet requirement or new evidence.
+For long tasks, checkpoint identities, accepted and rejected experiments, unresolved findings and
+the next evidence-producing action. Resume from that state without repeating completed work. End
+with the stopping evidence and what would reopen the loop; do not wait for another user prompt when
+the next useful action is already authorized. See [Long-horizon loops](references/long-horizon-loops.md).

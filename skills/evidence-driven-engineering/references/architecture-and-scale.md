@@ -72,11 +72,64 @@ decision. Loading a precomputed file and deriving it from raw source perform dif
 time ratio is not automatically an implementation speedup. A warm database can still be dominated
 by decoding or validation upstream. Trace the remaining work before replacing the database again.
 
+Checked reuse is legitimate work elimination when it matches the workload. Independent returned
+values may share immutable cached data; independence does not prohibit all cross-call state. Define
+validation, lifetime and retained cost, and measure changed-input setup and repeated calls separately.
+Do not silently forbid an allowed optimization or label any amortization as missing work.
+
+## Design intermediate products for reuse
+
+At the start of a sustained task, identify which outputs are likely to be needed by later rounds:
+raw and normalized fixtures, semantic adapters, independent oracles, benchmark drivers, profilers,
+immutable source/compiled snapshots, raw measurements, review findings and decision records. Design
+their smallest usable contract before producing them. Separate input generation, transformation,
+execution and analysis so changing one stage need not repeat an expensive unrelated stage. Do not
+build a general asset platform for a small task; ordinary files and one concise index often suffice.
+
+Record identity/version, schema or interface, provenance, included/excluded semantics, dependencies,
+known limits, owner, reproduction command and reuse/invalidation conditions. Keep large canonical
+inputs once, referencing them from isolated experiment manifests. Keep source and compiled artifact
+identities distinct. A historical preclassified fixture is reusable for its declared computation,
+not evidence that native acquisition or a different runtime is covered. A repeatedly tuned fixture
+is development data even when unchanged. Prior run authorization is not a transferable asset.
+
+For decision-bearing measurements retain the exact candidate source, commit or reconstructible
+patch, not only its hash. A digest identifies a missing version but cannot recover it. Link the
+raw run to that version before overwriting a prototype; a short change description is not a snapshot.
+
+On reuse, check coverage and compatibility before spending compute: bounds and halos, versions,
+units, freshness, adapters, included setup and resource controls. Prefer a small adapter or focused
+revalidation over rebuilding a driver; preserve the original and label the adapted cohort. Retain
+negative results with their failure stage, so a later agent does not retry a rejected idea blindly or
+mistake a broken harness for a disproven technique. Transfer knowledge, not only executable files.
+
+Checkpoint a short inventory separating canonical raw inputs, reusable derived snapshots, current
+and rollback deliverables, reproduction/evidence records and disposable generated work. Plan scoped
+cleanup before repeated experiments multiply large outputs. Under authorized cleanup, verify needed
+archive contents and preserve a manifest/receipt before moving originals via the permitted deletion
+mechanism. Keep irreplaceable inputs and evidence; reproducible derived caches can be regenerated.
+Do not rearrange frozen paths or delete user data merely to make directories tidy. An archive and
+index do not mean every historical absolute path is immediately executable; record restoration steps.
+
+## Keep resource budgets consistent with ownership
+
+Distinguish a configured upper limit, an admission allowance, currently owned bytes and affordable
+additional growth. Do not reserve an optional stage's full limit as mandatory preparation or charge
+the same live allocation again against headroom that already excludes it. Define the lifetime of
+the accounting snapshot, shared ownership, filtering/replacement copies and failure cleanup. A
+protective refusal is not evidence of an actual allocation failure or persistent leak. Test the
+specific accounting transition with bounded pressure rather than relying on global GC timing.
+
 ## Judge the capability gained
 
 Ask what the saved resource enables: a larger useful domain, more complete information, cheaper
 repeated decisions, or acceptable latency. Check the downstream computation at that new scale.
 Memory saved during preparation does not establish faster filtering or better executed decisions.
+
+For large initialization, feasibility at target scale and bounded peak memory can outrank small-case
+throughput when that matches the user's goal. State the acceptable preparation cost and required
+post-build responsiveness first. A slower small case can be an acceptable tradeoff; scale benefits
+must be demonstrated rather than invented after a timing loss. Preserve hard correctness and platform limits.
 
 Distinguish a storage optimization from a changed model. Excluding unknown regions, reducing actions
 or assuming a bounded world can change the problem. Obtain the relevant domain basis or user scope,

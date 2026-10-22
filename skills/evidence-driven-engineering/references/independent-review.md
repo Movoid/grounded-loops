@@ -3,6 +3,39 @@
 Read this when delegating a substantive review or validating a skill through use. Match the scope
 to the decision; avoid creating reviews that have no distinct question or deliverable.
 
+## Choose what to delegate and to whom
+
+Delegate a bounded uncertainty or deliverable that can proceed independently and be checked. Small
+implementations with explicit interfaces, focused regression tests, evidence collection and scoped
+documentation are suitable starting points. Keep tightly coupled architecture choices, experiment
+validity, failure reconciliation and acceptance with an integrator who understands the whole task.
+Delegate those too only when their context, authority and verification are sufficient. A subagent's
+confidence or apparent seniority never transfers the integrating agent's responsibility.
+
+Do not override the default model unless the user explicitly names a model or offers selectable
+models/capability tiers. A model directory or a skill recommendation creates no such permission.
+When choices are authorized, discover the exact available identifiers through the proper interface;
+do not guess names or variants. Do not hardcode model brands into a reusable workflow. Instructions
+about data and delegation still apply independently of model choice.
+
+Use observed task performance and the user's constraints, not a universal ranking. When the user
+offers a cheaper/faster but less capable tier, give it narrower file ownership, explicit invariants
+and an inexpensive verification path. Reserve a costlier/more capable option for ambiguity or
+consequential reasoning when justified and authorized. Speed/cost claims need actual data; tiers are
+assumptions until observed. A narrow successful assignment does not establish broad capability.
+
+Before dispatch, specify goal, exact inputs, output format/path, write ownership, constraints,
+resource/time envelope and completion evidence. Provide necessary context without the intended
+answer. Require actual code/tests or evidence artifacts when the task needs them, not only a prose
+summary. Keep shared source writes and competing timing jobs serialized. Parallel delegation should
+save critical-path work rather than multiply reviews with the same question.
+
+On return, inspect the artifact against the contract. If failures reveal a missing brief or fixture,
+repair that cause; if they show a capability limit, shrink the assignment, take over, or escalate
+within the already authorized choices. Avoid repeated vague correction loops. A setup timeout is
+not a model ranking. Fresh agents and different models can share blind spots, so retain independent
+oracles and direct verification even when all reviewers agree.
+
 ## Give enough context for independence
 
 Supply the requirements and facts needed to derive expected behavior. During the first pass,
@@ -53,6 +86,12 @@ tool access and side-effect scope equivalent. Snapshot the instructions and cond
 references. Worklogs are useful but self-reported; retain execution transcripts when the harness
 exposes them. Do not invent timing or token counts missing from the harness.
 
+Choose the comparison that answers the question: Skill versus no Skill measures availability of
+the workflow; old versus new measures a revision. Do not substitute one for the other. Keep shared
+tooling and task instructions symmetric, record any ambient instructions that remain, and distinguish
+the frozen tested version from later additions. A lightweight short task can expose a loop behavior
+or instruction defect; it cannot establish long-horizon reliability or nearly unlimited iteration.
+
 Give graders observable criteria and require evidence from artifacts. Deterministic checks can
 validate calculations or run a public contract against repaired code. Qualitative review can assess
 whether the conclusion matches the user's actual objective. A file merely existing or repeating a
@@ -63,3 +102,10 @@ Ask which output better completes the task, with concrete evidence, and permit a
 before seeing outputs where practical. If both pass, record that; do not force a winner to justify
 the revision. Inspect untested requirements and the execution cost as available before claiming
 improvement.
+
+When evaluating whether a skill helps the model, include cases where its extra workflow should stay
+mostly inactive. Look for constraints that suppress a good direct solution, unnecessary tool/process
+cost and worse final outcomes, not just better records. Define benefit from each user's objective,
+including capability at scale where relevant. A few selected tasks cannot establish improvement on
+most tasks; broaden independent task coverage before making that claim. Do not tune repeatedly on
+the same losing example and call the resulting development success a general regression guarantee.

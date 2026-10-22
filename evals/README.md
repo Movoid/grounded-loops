@@ -38,3 +38,18 @@ python3 -B evals/check_session.py /path/to/output/session.py --output result.jso
 用户随后重新授权指定 `DeepSeek/deepseek-flash` 的小样本实际工程比较，每任务旧版／修订版
 各一次，共四次执行及一次匿名文字审查。结果、补充定向检查和局限另见
 [FLASH_ARCHITECTURE_REPORT.md](FLASH_ARCHITECTURE_REPORT.md)；未覆盖或改写前述历史记录。
+
+2026-10-23 的长程 Loop 修订新增 `files/loop-masks/` 和 `files/loop-catalog/` 两个小工程任务：
+同一公开输入由指定 `DeepSeek/deepseek-flash` 分别在有 Skill／无 Skill 下执行一次，共四次。
+不向执行者提供预期技术路线、评分器或其他产物。独立检查覆盖公开语义；计时通过同一个
+共享工具串行化，评估者另行复核实际产物。代码和材料是发展中评估案例，不能宣称未见样本
+或长期自主可靠性已获证明。结果、指令的实际迭代、一次定向后续检查和局限见
+[LONG_HORIZON_REPORT.md](LONG_HORIZON_REPORT.md)。原始协议、输入身份、原始输出与审查
+保存在本地 iteration-5-loop。用户随后指定 `Conpera-GPT/gpt-5.6-luna`，使用同一公开任务、
+原检查器和冻结 v3 指令另做四次执行；[独立记录](LUNA_LONG_HORIZON_REPORT.md)保存在
+iteration-5-luna，不与 Flash v1 主批混合为模型排名。
+
+随后用户强调保留模型能力与大规模初始化目标。最终 v4 仅澄清按需使用、直接解题与
+预先声明的规模／资源／响应取舍；没有额外工程执行，只做源码快照和静态覆盖核对。
+两批小样本不能证明多数任务受益，不能把记录更完整、轮数更多或单一计时更快自动当作
+能力改善。要作普遍收益主张，需要独立扩展任务覆盖，并计入不需要此工作流的场景及额外成本。
