@@ -34,3 +34,7 @@ python3 -B evals/check_session.py /path/to/output/session.py --output result.jso
 [architecture-cases.json](architecture-cases.json) 的七个短情境用于文字判断和覆盖审查，
 没有实际工程任务执行，不是旧版／新版行为对照，也没有新增模型效果分数。
 选择验证方式时以当前风险、未解决问题和用户预算为准，无需每次都执行上面的完整任务流程。
+
+用户随后重新授权指定 `DeepSeek/deepseek-flash` 的小样本实际工程比较，每任务旧版／修订版
+各一次，共四次执行及一次匿名文字审查。结果、补充定向检查和局限另见
+[FLASH_ARCHITECTURE_REPORT.md](FLASH_ARCHITECTURE_REPORT.md)；未覆盖或改写前述历史记录。

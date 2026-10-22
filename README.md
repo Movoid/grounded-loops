@@ -22,6 +22,7 @@ evidence-driven-engineering/
     ├── README.md
     ├── REPORT.md
     ├── ARCHITECTURE_REPORT.md
+    ├── FLASH_ARCHITECTURE_REPORT.md
     ├── architecture-cases.json
     ├── evals.json
     ├── comprehension.json
@@ -61,5 +62,9 @@ Skill 本体没有执行脚本或自动安装功能；仓库中的检查程序�
 2026-10-22 的架构经验修订按用户要求采用轻量验证，见
 [修订记录](evals/ARCHITECTURE_REPORT.md)与[七个判断情境](evals/architecture-cases.json)。
 它们用于检查方法和边界，不证明工程执行质量、成本、速度或触发准确率得到提高。
+
+随后按用户授权，以指定 Flash 模型对两个小工程任务分别执行旧版／修订版各一次。
+公开检查均通过；源码复核及补充检查记录了局部差异，没有发现需继续改写指令的通用缺口。
+输入、独立检查、匿名审查和结论限制见[小样本工程对照](evals/FLASH_ARCHITECTURE_REPORT.md)。
 
 迁移对应关系和项目证据入口见 [SOURCES.md](SOURCES.md)。
