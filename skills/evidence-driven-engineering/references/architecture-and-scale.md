@@ -1,8 +1,16 @@
 # Architecture, representation and scale
 
-Read this when choosing a representation, growing a workload, changing storage, or accepting
-initialization work to reduce memory. Start with a cheap feasibility calculation; use measurements
+Read this when considering a new mechanism, choosing a representation, changing storage, or trading
+initialization time for lower memory use. Start with a cheap feasibility calculation; use measurements
 to resolve the choices that remain. A small tool can keep a simple design with a clear growth path.
+
+## Look for a maintained mechanism before building another
+
+When a capability is missing, check the project, its dependencies, documented public APIs and
+maintained implementations. Compare suitable options on behavior, compatibility, maintenance,
+licensing and resource cost. Prefer a small adapter; name the concrete unmet requirement before
+building custom infrastructure. If the adapter keeps growing into a framework, reassess the need
+and alternatives. Finding a dependency does not authorize installing it.
 
 ## Check credible scale before committing to a representation
 

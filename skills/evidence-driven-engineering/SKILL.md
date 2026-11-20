@@ -1,6 +1,6 @@
 ---
 name: evidence-driven-engineering
-description: "Improve an uncertain engineering decision through sustained, evidence-led work. Use for open-ended optimization, architecture at growing scale, research-to-code adaptation, or discrepancies that span source data, algorithms and runtime behavior. A bounded repair with a clear solution needs only the applicable checks."
+description: "Improve an uncertain engineering decision through evidence-led work. Use for complex implementation, consequential lifecycle fixes, open-ended optimization, architecture at growing scale, research-to-code adaptation, or disputed behavior. Routine edits need only relevant checks."
 ---
 
 # Evidence-driven engineering
@@ -8,6 +8,7 @@ description: "Improve an uncertain engineering decision through sustained, evide
 Deliver a usable result. Use this skill to choose the next action when important uncertainty
 remains, rather than adding a second process around work you already know how to complete.
 For a clear bounded repair, make the complete change, verify it and finish.
+Bounded scope alone does not make a risky change routine; apply the review gate below when warranted.
 
 ## Keep an evidence-linked loop
 
@@ -29,8 +30,9 @@ platform support and permission boundaries remain binding; this skill adds no au
 ## Spend effort where the result can change
 
 Read the affected implementation through its callers, state transitions and publication point.
-Prefer the smallest complete repair using existing mechanisms. For a consequential behavior
-change, leave a focused runnable regression for the public risk you changed: inherited smoke
+Prefer the smallest complete repair using existing mechanisms. Before adding infrastructure or a
+new mechanism, [check existing options](references/architecture-and-scale.md#look-for-a-maintained-mechanism-before-building-another), even in a bounded fix.
+For a consequential behavior change, leave a focused runnable regression for the public risk you changed: inherited smoke
 tests only cover what they actually exercise. Use independently expected behavior, not assertions
 that mirror the new implementation. Preserve useful distinctions in input and state semantics.
 
@@ -44,23 +46,35 @@ creation. Revalidate their scope before reuse. Keep the best usable result while
 replacement; interruption and late work must not publish abandoned state or destroy that result.
 Preserve failed ideas and their causes without turning every attempt into permanent guidance.
 
+## Challenge complex work before accepting it
+
+For complex or consequential engineering work, use [adversarial blind review](references/independent-review.md)
+with a newly started subagent, when authorized and available. This covers read-only findings and
+recommendations as well as implementation. Do not fork the work conversation or disclose its
+diagnosis and decisions. Verify reports against reachable behavior and the actual contract before
+fixing them. A reviewer may resume to check a specific correction; acceptance requires at least one
+fresh blind reviewer on the final substantive result and no unresolved material blocker. Report
+review status separately from acceptance: if the gate is unmet, mark the result provisional and say
+whether review was unavailable or found a blocker.
+
 ## Read details for the current uncertainty
 
 | Uncertainty | Reference |
 | --- | --- |
-| A long investigation needs a recoverable plan or a next decision | [Long-horizon loops](references/long-horizon-loops.md) |
-| Representation, scale, initialization or reusable asset boundaries | [Architecture and scale](references/architecture-and-scale.md) |
+| Sustaining an investigation or verifying an integrated deliverable | [Long-horizon loops](references/long-horizon-loops.md) |
+| Adding a mechanism, choosing a dependency, storage or representation, or defining an asset boundary | [Architecture and scale](references/architecture-and-scale.md) |
 | A comparison, measurement boundary or quantitative claim | [Experiments](references/experiments.md) |
 | A bottleneck suggests bulk work, reuse, locality or concurrency | [Performance mechanisms](references/performance-mechanisms.md) |
-| Model assumptions, unknown evidence, deadlines or state ownership | [Model and lifecycle](references/model-and-lifecycle.md) |
-| A fresh reviewer or actual instruction comparison will resolve doubt | [Independent review](references/independent-review.md) |
+| Checking external guarantees, adapting published methods, validating inference, investigating real discrepancies or managing async ownership | [Model and lifecycle](references/model-and-lifecycle.md) |
+| Complex or consequential work needs blind review, or an instruction needs testing in use | [Independent review](references/independent-review.md) |
 
 Load the relevant detail when it can inform the decision. Do not read every reference or create
 every artifact for a small task. Check delegated work against actual source and evidence; agreement
 or a confident summary is not verification. Model choice follows current user authorization.
 
 Stop when the bounded outcome is met, or when further open improvement lacks a worthwhile,
-authorized and testable next step. Leave a compact checkpoint if evidence or resources block the
-next decision. Report what changed, what passed, what remains unverified and why you stopped.
+authorized and testable next step. Stopping at an evidence or permission boundary does not mean
+acceptance passed. Leave a compact checkpoint if blocked; report what changed, what passed, what
+remains unverified and why you stopped.
 Update affected comments and project guidance to match the delivered behavior; preserve useful
 decisions and reproduction instructions without accumulating obsolete narratives.

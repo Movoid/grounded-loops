@@ -165,7 +165,7 @@ https://openjdk.org/jeps/448 。有公开回退不等于所有平台性能已验
 可能比小规模吞吐更重要。最终 v4 因此澄清按需使用、直接解题与预先声明的规模／资源／
 延迟取舍；没有为已有失利假设未测收益，也没有追加工程执行。静态覆盖检查不证明模型
 效果。当时的v4快照入口172行／12519UTF-8字节，六个参考按条件加载；历史七文件合计60982字节。
-该数字对应本轮修改前的Git快照；当前v8入口66行／4694UTF-8字节，七文件合计51314字节。
+后续 v8 的历史评估快照入口为66行／4694 UTF-8 字节，七文件合计51314字节。
 
 ## 2026-10-23：困难任务与目的导向的候选修订
 
@@ -187,7 +187,30 @@ https://openjdk.org/jeps/448 。有公开回退不等于所有平台性能已验
 本次重点是专注一个工作目标、只补非显然的知识／机制、按风险给自由度、解释目的及按需加载。入口行数符合建议不等于效果成立，Codex／Claude 指南也不证明对 Luna 的收益。实际读取轨迹与 token 数据缺失，不将退步归因于未经验证的上下文负担。
 
 随后冻结v8的66行入口与六份参考，完成已知题诊断、新题确认、同一项目的两阶段接续及第三阶段
-大规模重复查询优化。结果有局部回归资产优势、平局及混合计时，没有证明多数任务收益。当前源码
-收拢为这套实际测试包，安装版本不变；保持原失败和各候选身份，不宣称精简导致改善或效果已达标。
+大规模重复查询优化。结果有局部回归资产优势、平局及混合计时，没有证明多数任务收益。
+提交 `6117355` 收拢为这套实际测试包，保留各候选身份和原失败，不宣称精简导致改善或效果已达标。
 逐轮证据与暂停边界见 [当前记录](evals/CONTINUOUS_REPORT.md)；本机 iteration11/report.md、summary.json
 保留第三阶段完整口径。没有修改或继续优化源模组，也未增加外部工具权限。
+
+## 历史覆盖复核与盲审门槛
+
+以 `6117355` 为基线，对照 Git 中历次指令改动、首次 Git 提交前的归档初稿，以及后续冻结的实验版本。
+本机档案在 `artifacts/evidence-driven-engineering-evaluation/` 下，原始入口见
+`iteration-1/old-skill/SKILL.md`，最后一次精简前后的入口分别见
+`iteration-7-luna/instructions/v7/SKILL.md` 和 `iteration-8-luna/instructions/v8/SKILL.md`。
+保留已转移至参考文件的工作流、资产复用、公平比较及生命周期保护；不恢复固定阶段、模板或工具优先级。
+恢复或补强的决策规则如下：
+
+| 历史依据 | 当前归属 |
+| --- | --- |
+| `33fdc44` 入口「Define the decision and inspect existing mechanisms」：公开 API、维护成本、许可证与自建门槛 | [架构与规模](skills/evidence-driven-engineering/references/architecture-and-scale.md#look-for-a-maintained-mechanism-before-building-another) |
+| `33fdc44` 入口「Investigate established methods and actual assumptions」：研究适用性、保证前提、追踪实况分歧 | [模型与生命周期](skills/evidence-driven-engineering/references/model-and-lifecycle.md#check-applicability-and-trace-real-discrepancies) |
+| 归档初稿「Prototype the smallest meaningful adaptation」：独立比较可能影响结果的因素 | [实验](skills/evidence-driven-engineering/references/experiments.md#declare-the-comparison-before-seeing-its-result) |
+| `7b3bd25` 入口「Integrate without losing completed work or evidence」：核对评估版与实际交付工件 | [长程迭代](skills/evidence-driven-engineering/references/long-horizon-loops.md#stop-with-a-decision-not-a-ritual) |
+| 用户补充：全新上下文、可达触发证据、定向复核和全新终验分开 | [入口验收门槛](skills/evidence-driven-engineering/SKILL.md#challenge-complex-work-before-accepting-it)与[盲审参考](skills/evidence-driven-engineering/references/independent-review.md) |
+
+首轮全新审查指出，入口将门槛写成「复杂改动」，导致影响发布等重大决策的只读分析可以绕过审查。
+修订后，入口、实验参考与停止条件均覆盖复杂工程任务的实质结果，不以是否修改代码划界。
+第二轮指出，有些规则虽然在参考文件中，但按需阅读时缺少入口。现已从主入口直接指向新增机制前的复用检查，
+并将上游 API、服务与论文的外部保证纳入明确的适用性检查。
+这里验证的是规则覆盖和一致性，不将历史评估结果转移到新版本，也不宣称此次修订提高了模型表现。

@@ -36,12 +36,16 @@ within the already authorized choices. Avoid repeated vague correction loops. A 
 not a model ranking. Fresh agents and different models can share blind spots, so retain independent
 oracles and direct verification even when all reviewers agree.
 
-## Give enough context for independence
+## Start blind; give the reviewer the contract
 
-Supply the requirements and facts needed to derive expected behavior. During the first pass,
-withhold the author's preferred diagnosis, confidence and reassuring test summary. Do not withhold
-relevant constraints, public contracts or known input semantics. Add rationale after independent
-analysis if it helps reconcile findings.
+For complex or consequential work, use a fresh subagent to challenge the candidate and iterate on
+verified findings. Start a new session with no author work or prior review conversation. Do not
+fork, resume or seed it with a summary of that conversation. Supply actual requirements, input
+semantics, documented scope limits and the exact candidate snapshot. Keep implementation logs,
+previous review outputs, the author's diagnosis and rationale, and the preferred verdict out of the
+review inputs; use an isolated snapshot if shared materials expose them. A neutral contract or
+baseline is appropriate when a compatibility claim requires it. Do not pass disputed assumptions
+off as scope limits.
 
 ```text
 Review question and acceptance conditions:
@@ -49,21 +53,45 @@ Required behavior, constraints and permission boundaries:
 Exact source snapshot, interfaces and relevant files:
 Raw evidence and verification entry points:
 Read/write scope, output location and permitted tools:
-Return source locations, triggers, expected/observed behavior,
-impact, reproductions, inspected identity and remaining questions.
+Return the inspected identity and scope, source locations, applicable contract,
+reachable trigger, expected/observed behavior, impact and reproduction or evidence chain.
 ```
 
-Ask for concrete counterexamples across normal, boundary, interrupted and resumed behavior. A
-reviewer can discover a test-driver defect or an assumption problem outside the suspected code.
-Label each finding as demonstrated, supported concern or unresolved; ask what evidence would
-settle it. Do not add speculative fixes for every unverified concern.
+Ask reviewers to try to falsify the claimed behavior, including at relevant boundaries, failure and
+recovery transitions. They can challenge the model, fixture, driver or interpretation as well as the
+implementation. Do not require a finding or a favorable verdict; a clean result covers only the
+inspected scope, not untested behavior.
 
-## Reconcile
+## Require a reachable trigger and check the finding
 
-Inspect returned artifacts, resolve disagreement against the same source and reproduce material
-findings. Repair causes through existing mechanisms with focused regressions. After substantial
-corrections, independently check the failure and adjacent risks. Keep dispositions (fixed, rejected
-with evidence, deferred or unresolved); another pass needs a concrete question rather than reassurance.
+Reproduce where possible on the relevant implementation and inputs. Include the commands or test,
+initial state, triggering sequence, and actual result. When execution is unavailable, provide a
+traceable evidence chain from a valid entry through the guards and state transitions to the failure.
+For timing or concurrency claims, show why the assumed event order can occur under the real thread,
+queue and atomicity rules. “If A happens, B breaks” is not a defect report unless A is reachable.
+State any missing link and classify it as an unverified concern rather than a confirmed defect.
+
+The orchestrator checks reachability, the required behavior and impact on the same snapshot, and
+decides whether a fix is warranted; a failed reproduction calls for investigating the mismatch.
+Distinguish a confirmed defect from intended behavior, a known limitation, a driver/model error or a
+decision for the user. Do not silently turn an expected limitation into a new requirement. Repair
+verified defects that matter to acceptance, add a focused regression where practical, and record the
+disposition. Tell the user about relevant limitations, unresolved material risks and tradeoffs that
+need their decision.
+
+## Follow up on fixes; accept from fresh context
+
+The same reviewer may resume to check a specific correction and adjacent risks. That is a targeted
+follow-up, not another blind pass. Before accepting complex or consequential work, run the relevant
+final checks and obtain at least one blind review of the final substantive result from a new, clean
+subagent with no author work or prior review context. For an analysis or recommendation, supply the
+final evidence and claims to verify, withhold prior deliberation and verdicts, and require the
+reviewer to derive the conclusion from the evidence. Use the same neutral brief rules. Reconcile
+material findings; a material revision invalidates acceptance of the older snapshot and needs a
+fresh final pass. An unchanged, fully inspected result can use its existing fresh pass; do not add
+rounds for reassurance once acceptance is met. If fresh review is unavailable or unauthorized, do the
+permitted checks and report the gate as unmet and the result as provisional. Do not treat local checks
+or a resumed reviewer as a substitute for fresh acceptance.
 
 ## Test behavior rather than rehearsal
 

@@ -1,8 +1,29 @@
 # Model, approximation and lifecycle checks
 
-Read the relevant subsection when a change touches inference, sampled decisions, resource budgets,
-asynchronous work or retained results. These checks target assumptions that small happy-path tests
-can share with the implementation.
+Read the relevant subsection when relying on an external guarantee or dealing with inference,
+sampled decisions, resource budgets, asynchronous work or retained results. These checks target
+assumptions that small happy-path tests can share with the implementation.
+
+## Check applicability and trace real discrepancies
+
+Before relying on a guarantee from a dependency, upstream service or published method, read the
+applicable primary contract. Match its version, scope, preconditions and failure behavior to the
+actual use, including retries or failover where relevant. Do this for a recommendation as well as a
+change. If a premise is unverifiable, qualify the claim rather than treating it as guaranteed.
+
+For an unfamiliar algorithm, search by objective, feedback, actions and constraints, including
+related formulations. Read the primary paper or specification and relevant implementation before
+relying on a claim; change the query, source or tool when it stops adding evidence. Match the
+method's objective, stopping rule, observation and action assumptions, costs and resource needs to
+the actual task. Check which guarantee conditions still hold after adapting feedback, sampling,
+actions, costs or termination. Evaluate a useful adaptation without inheriting a theorem whose
+premises no longer hold; keep theoretical and empirical claims separate.
+
+If actual behavior contradicts the model, trace authorized inputs from external rules and
+configuration through source or cache freshness, decoding, computation and publication. Reduce the
+first divergence to an example with expected and observed behavior; check versions, units,
+rounding, boundaries and timing where relevant. Fix the layer the evidence identifies instead of
+adding a cutoff, exclusion or fallback to make the symptom disappear.
 
 ## Preserve the right kind of uncertainty
 

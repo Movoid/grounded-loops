@@ -48,8 +48,9 @@ For each selected question:
    could change and which constraints must hold; retain the current accepted baseline.
 2. Prototype the minimum change and check it against an independent calculation or public contract.
    Include relevant unfavorable cases and failures. Save rejected results as information.
-3. Challenge substantial changes with independent checks or authorized review. Review details live
-   in the independent-review reference; agreement is not an oracle.
+3. Challenge substantive results with independent checks and follow the
+   [blind review gate](independent-review.md) for complex or consequential work. Agreement is not
+   an oracle.
 4. Integrate only the supported scope, verify the evaluated identity and remeasure the actual
    outcome. A microbenchmark winner is still a candidate. Keep a useful accepted version recoverable.
 5. Reprofile or otherwise reevaluate the integrated result, revise priorities and choose the next
@@ -99,11 +100,17 @@ Finish a substantial round by consolidating what the next reader needs, not by a
 
 ## Stop with a decision, not a ritual
 
-Stop a bounded repair when its outcome and material risks are verified. For open improvement, stop
-when plausible remaining changes have too little expected benefit relative to complexity, resource
-cost and uncertainty; the gain cannot be separated from variation at an affordable measurement
-cost; the remaining bottleneck needs unavailable evidence or a permission boundary; or the user
-ends the investment. Preserve hard constraints even when an average would improve.
+For a deliverable artifact, follow the project's checks and build process. Verify the identity of
+the artifact actually being handed off against the integrated, evaluated version; a passing source
+tree does not verify a stale binary or package. Revalidate affected behavior when integration changes
+inputs, setup, budget accounting or scheduling. Respect any user-owned real-system checks.
+
+Accept a bounded task when its outcome and material risks are verified, including the blind review
+gate when it applies. For open improvement, stop when plausible remaining changes have too little
+expected benefit relative to complexity, resource cost and uncertainty; the gain cannot be separated
+from variation at an affordable measurement cost; the remaining bottleneck needs unavailable evidence
+or a permission boundary; or the user ends the investment. Preserve hard constraints even when an
+average would improve.
 
 State which situation applies, the best accepted result and tradeoffs, rejected directions, and
 what new input, scale, runtime or authorization would justify reopening the loop. Exhausting one

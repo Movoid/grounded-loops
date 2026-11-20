@@ -2,6 +2,8 @@
 
 Read this when making or evaluating a performance or quality claim. Use only the parts relevant to
 the claim. Runtime speed, model correctness and final user benefit need different evidence.
+For complex or consequential work, apply the [blind review gate](independent-review.md) to the
+final analysis even when no code changes.
 
 ## Declare the comparison before seeing its result
 
@@ -23,6 +25,10 @@ Choose workload sizes from authorized observations where available. Declare synt
 noise and distributions. Compare paired inputs and targets; hash or otherwise identify the full
 inputs, not just the scoring sample. Keep a manifest of requested cells so missing runs are visible.
 Do not combine different source versions under one variant name.
+
+If several changes could explain a result, isolate the consequential factors where practical.
+Use equivalent conditions to test the suspected mechanism, then check the combined result; an
+isolated gain does not establish that it survives integration or interacts favorably with the rest.
 
 Freeze parameters before unseen evaluation. A corrected source rerun on already inspected cases is
 regression evidence. Reserve new cases for a new confirmation when practical. If no unseen cases
