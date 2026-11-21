@@ -81,17 +81,43 @@ need their decision.
 
 ## Follow up on fixes; accept from fresh context
 
-The same reviewer may resume to check a specific correction and adjacent risks. That is a targeted
-follow-up, not another blind pass. Before accepting complex or consequential work, run the relevant
-final checks and obtain at least one blind review of the final substantive result from a new, clean
-subagent with no author work or prior review context. For an analysis or recommendation, supply the
+After the implementer fixes a verified finding, resume the reviewer who reported it in the same
+session. Ask them to verify the fix and continue reviewing the affected scope. If they find more
+issues, verify and fix them as needed, then return to that same reviewer. Reuse is the default for
+this loop: do not launch a new reviewer after every fix just to satisfy the closing gate. If the
+original session cannot continue, replace it as needed; treat that work as follow-up, not blind
+acceptance. A resumed session is never a fresh blind pass.
+
+Once the fix-and-follow-up loop converges, use a clean session for the next independent acceptance
+pass. Before closing complex or consequential work, run the relevant final checks and obtain at
+least one blind review of the final substantive result from a newly started subagent with no author
+work or prior review context. For an analysis or recommendation, supply the
 final evidence and claims to verify, withhold prior deliberation and verdicts, and require the
 reviewer to derive the conclusion from the evidence. Use the same neutral brief rules. Reconcile
 material findings; a material revision invalidates acceptance of the older snapshot and needs a
-fresh final pass. An unchanged, fully inspected result can use its existing fresh pass; do not add
-rounds for reassurance once acceptance is met. If fresh review is unavailable or unauthorized, do the
-permitted checks and report the gate as unmet and the result as provisional. Do not treat local checks
-or a resumed reviewer as a substitute for fresh acceptance.
+fresh final pass. Except for the post-loop consolidation gate below, an unchanged, fully inspected
+result can use its existing fresh pass. Do not add rounds for reassurance once all applicable gates
+are met. If fresh review is unavailable or unauthorized, do the permitted checks and report the gate
+as unmet and the result as provisional. Do not treat local checks or a resumed reviewer as a
+substitute for fresh acceptance.
+
+## Consolidate after the first clean pass
+
+After the candidate passes its first clean-context acceptance review with no material blockers,
+keep it recoverable and step back. Inspect the full diff from the task baseline
+and its affected boundaries, not just the latest fixes. Look for patches that make sense alone but together leak
+implementation details across abstractions or make the logic and structure harder to follow.
+For state and lifecycle changes, see
+[Consolidate state and trigger work on change](model-and-lifecycle.md#consolidate-state-and-trigger-work-on-change).
+Compare ownership, transitions and exit behavior before merging apparently duplicate state or paths.
+Simplify where it improves the design while preserving verified behavior and constraints. Stay
+within scope; record a reason to keep the design unchanged rather than manufacture a refactor.
+
+Run the relevant integrated checks and submit the resulting candidate to at least one different,
+fresh blind reviewer for final acceptance, even if the consolidation pass makes no edits. Ask
+them to assess the whole change for both correctness and structure, without the previous verdicts
+or the author's preferred design. Resolve material findings before closing; apply the same fresh
+acceptance rule to any subsequent material revision.
 
 ## Test behavior rather than rehearsal
 

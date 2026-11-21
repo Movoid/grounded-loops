@@ -12,6 +12,14 @@ licensing and resource cost. Prefer a small adapter; name the concrete unmet req
 building custom infrastructure. If the adapter keeps growing into a framework, reassess the need
 and alternatives. Finding a dependency does not authorize installing it.
 
+## Make boundaries reflect ownership
+
+Refactor around responsibilities and one-way dependencies, not file count. Expose only the
+operations another component needs; do not widen access to internal state just to move files.
+For moves or renames, trace implicit callers as well as imports: framework registrations, resource
+metadata, generators, tools and tests. Where dependency or visibility rules are cheap to enforce,
+automate them and state what the check misses; an import scan does not cover runtime wiring.
+
 ## Check credible scale before committing to a representation
 
 Record current and credible target sizes, required latency and memory, and the operations that
@@ -127,6 +135,10 @@ the same live allocation again against headroom that already excludes it. Define
 the accounting snapshot, shared ownership, filtering/replacement copies and failure cleanup. A
 protective refusal is not evidence of an actual allocation failure or persistent leak. Test the
 specific accounting transition with bounded pressure rather than relying on global GC timing.
+
+If admission would reject a losslessly compactable representation, consider compacting at the
+rejection boundary and rechecking the same allowance. Include peak cost and cancellation; neither
+refresh the allowance nor trim valid results merely to pass the guard.
 
 ## Judge the capability gained
 

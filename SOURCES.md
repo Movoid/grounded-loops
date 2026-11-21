@@ -214,3 +214,19 @@ https://openjdk.org/jeps/448 。有公开回退不等于所有平台性能已验
 第二轮指出，有些规则虽然在参考文件中，但按需阅读时缺少入口。现已从主入口直接指向新增机制前的复用检查，
 并将上游 API、服务与论文的外部保证纳入明确的适用性检查。
 这里验证的是规则覆盖和一致性，不将历史评估结果转移到新版本，也不宣称此次修订提高了模型表现。
+
+## PSL 维护经验再提取
+
+对照 `AGENTS.md`、`docs/maintenance.md`、`docs/architecture.md` 和相关提交的实现与测试，
+将能跨项目使用的判断规则并入已有参考，不复制模组专用阈值或工具命令。
+
+| PSL 历史依据 | 当前归属 |
+| --- | --- |
+| `834c71b` 将分页与行选择统一到 `RecordView`；维护文档要求合并等价状态与退出路径，并沿配置入口核对运行时行为 | [状态与触发](skills/evidence-driven-engineering/references/model-and-lifecycle.md#consolidate-state-and-trigger-work-on-change) |
+| `494ead8` 用既有块索引限制清理范围，保留精确匹配；`554cdb2` 让草稿解析随输入变化，保留有明确用途的轮询 | [状态与触发](skills/evidence-driven-engineering/references/model-and-lifecycle.md#consolidate-state-and-trigger-work-on-change) |
+| `554cdb2` 将 `afterCompletion.run()` 放进 `finally`，避免任务结束日志异常吞掉续接 | [所有权与完成](skills/evidence-driven-engineering/references/model-and-lifecycle.md#verify-ownership-completion-and-semantic-priority) |
+| `c8cba8e` 保留可选算法，用轮次固定算法身份；切换重置不兼容轮次，但不抹掉旧任务的清理责任 | [状态与触发](skills/evidence-driven-engineering/references/model-and-lifecycle.md#consolidate-state-and-trigger-work-on-change) |
+| `4febe40` 缩小包间接口并检查导入与可见性；`96af499` 的维护说明区分静态检查与隐式入口核对 | [边界与归属](skills/evidence-driven-engineering/references/architecture-and-scale.md#make-boundaries-reflect-ownership) |
+| `0bd8400` 在预计超额时压实两个仍在构建的集合，再按原额度检查，不减少合法成员 | [预算与归属](skills/evidence-driven-engineering/references/architecture-and-scale.md#keep-resource-budgets-consistent-with-ownership) |
+
+这里的证据支持具体维护做法，不构成实际帧率提升或 Skill 效果的测量。

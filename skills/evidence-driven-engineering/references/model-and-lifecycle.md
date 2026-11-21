@@ -121,6 +121,10 @@ queued cancellation, running cancellation, cleanup before completion, exactly-on
 draining in inactive contexts. Keep snapshot-before-completion ordering when it is part of the
 publication contract.
 
+Keep optional observers such as logging and metrics from suppressing required completion or retry.
+If an observer can fail before a required continuation, protect the continuation and test that
+failure followed by the next valid operation. Do not drop the diagnostic merely to make the test pass.
+
 Define semantic precedence between terminal evidence and later queued messages. For example, a
 validated success can outrank a stale conflict or computation failure from the same work. Check
 both ownership and terminal status; job identity alone cannot enforce that rule.
@@ -131,8 +135,25 @@ cleanup; retaining a busy handle forever is not result protection. Verify both t
 and the released handle after completion, including superseded completions and paused delivery.
 Derive these checks from the public contract independently of the implementation's own state model.
 
+## Consolidate state and trigger work on change
+
 Separate observation acceptance, expensive computation, retained results and presentation. Pausing
-input need not erase accepted results; hiding a panel need not stop work. Apply the behavior the
-user requested, reuse existing state and test the permitted transitions without creating a flag for
-every combination. Treat an event as a trigger to inspect state; invalidate reusable work only when
-the underlying input or selected target actually changes.
+input need not erase accepted results; hiding a panel need not stop work. Compare ownership,
+transitions and exit behavior before merging equivalent state machines, branches or cleanup paths.
+Remove synonymous fields and flags; keep one owner and derive status from it. Put shared rules
+such as validation or selection in the owning layer so different entrypoints and consumers cannot
+drift. Trace changed settings from every entrypoint through defaults, validation, persistence and
+runtime application.
+
+Use existing lifecycle and input events to trigger work; the notification itself is not proof
+that inputs changed. Compare effective values or revisions before invalidating cached work. Reuse
+an existing index for a bounded affected set when it preserves the complete match predicate.
+Where public events are absent or a result depends on current time or view, keep the sampling or
+polling needed for correctness; bound its scope, cadence or lifetime. Do not remove independent
+retry or completion paths just because a normal trigger already exists. Check duplicate triggers
+and failure followed by retry; count avoided work without claiming an unmeasured speedup.
+
+When the user needs a selectable alternative with a different tradeoff, keep policy identity with
+the work it governs. On switch, retain compatible state and invalidate incompatible state; retired
+work keeps its cleanup obligations without publishing into the new policy. Verify both modes and
+the transition, not just that the setting changes.

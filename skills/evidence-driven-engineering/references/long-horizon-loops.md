@@ -106,7 +106,9 @@ tree does not verify a stale binary or package. Revalidate affected behavior whe
 inputs, setup, budget accounting or scheduling. Respect any user-owned real-system checks.
 
 Accept a bounded task when its outcome and material risks are verified, including the blind review
-gate when it applies. For open improvement, stop when plausible remaining changes have too little
+gate when it applies. Before handing off the result of an iterative blind review of code, complete
+[whole-change consolidation and fresh acceptance](independent-review.md#consolidate-after-the-first-clean-pass).
+For open improvement, stop when plausible remaining changes have too little
 expected benefit relative to complexity, resource cost and uncertainty; the gain cannot be separated
 from variation at an affordable measurement cost; the remaining bottleneck needs unavailable evidence
 or a permission boundary; or the user ends the investment. Preserve hard constraints even when an

@@ -52,20 +52,23 @@ For complex or consequential engineering work, use [adversarial blind review](re
 with a newly started subagent, when authorized and available. This covers read-only findings and
 recommendations as well as implementation. Do not fork the work conversation or disclose its
 diagnosis and decisions. Verify reports against reachable behavior and the actual contract before
-fixing them. A reviewer may resume to check a specific correction; acceptance requires at least one
-fresh blind reviewer on the final substantive result and no unresolved material blocker. Report
-review status separately from acceptance: if the gate is unmet, mark the result provisional and say
-whether review was unavailable or found a blocker.
+fixing them. After each fix, resume the same reviewer by default to verify it and continue the review;
+keep that session through further fixes. Reused sessions do not count as fresh blind passes.
+Acceptance requires at least one fresh blind reviewer on the final result and no unresolved
+material blocker. After code first passes a clean-context acceptance review, [reassess the whole change and obtain fresh acceptance](references/independent-review.md#consolidate-after-the-first-clean-pass)
+before closing. Report review status separately from acceptance: if the gate is unmet, mark the
+result provisional and say which acceptance requirement remains unmet.
 
 ## Read details for the current uncertainty
 
 | Uncertainty | Reference |
 | --- | --- |
 | Sustaining an investigation or verifying an integrated deliverable | [Long-horizon loops](references/long-horizon-loops.md) |
-| Adding a mechanism, choosing a dependency, storage or representation, or defining an asset boundary | [Architecture and scale](references/architecture-and-scale.md) |
+| Adding a mechanism, choosing a dependency, reorganizing component boundaries, or deciding on storage, representation or asset boundaries | [Architecture and scale](references/architecture-and-scale.md) |
 | A comparison, measurement boundary or quantitative claim | [Experiments](references/experiments.md) |
 | A bottleneck suggests bulk work, reuse, locality or concurrency | [Performance mechanisms](references/performance-mechanisms.md) |
 | Checking external guarantees, adapting published methods, validating inference, investigating real discrepancies or managing async ownership | [Model and lifecycle](references/model-and-lifecycle.md) |
+| Consolidating duplicate state or flows, changing triggers, or switching between policies | [Maintenance and lifecycle](references/model-and-lifecycle.md#consolidate-state-and-trigger-work-on-change) |
 | Complex or consequential work needs blind review, or an instruction needs testing in use | [Independent review](references/independent-review.md) |
 
 Load the relevant detail when it can inform the decision. Do not read every reference or create
