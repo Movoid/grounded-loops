@@ -3,7 +3,7 @@
 Read this when you optimize a measured cost. Use the mechanisms relevant to that cost, not a fixed
 checklist of optimizations. Start with the actual pipeline, the required outputs and the supported
 environments. Read [Experiments](experiments.md) for fair comparisons and
-[Long-horizon loops](long-horizon-loops.md) for autonomous selection, repeated reassessment and
+[Long-horizon loops](../workflow/long-horizon-loops.md) for autonomous selection, repeated reassessment and
 stopping.
 
 ## Find removable work before tuning instructions

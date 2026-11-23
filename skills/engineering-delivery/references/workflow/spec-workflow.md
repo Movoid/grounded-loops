@@ -6,12 +6,14 @@ If the spec needs a small change, review the proposed wording against the existi
 
 ## Write down the decision the investigation supports
 
-Explain the difference between today's behavior and success for a supported user action. Trace the baseline entry point to the component
+Explain the difference between today's behavior and success on a supported path, whether a person or the system starts it. Trace the baseline entry point to the component
 that owns the behavior. From that component, look back for other affected callers. Name what those mechanisms already provide and which gap remains.
 Keep the user's outcome and hard constraints separate from assumptions and from suggested mechanisms.
 A reading of the source, or a small throwaway experiment, can settle an assumption before review; keep
 such experiments out of the deliverable. Do not start a production patch or prescribe an internal test
 layout.
+
+Even when the user's suggested approach works, explain a materially better option before adopting the suggestion. Show what each would do here, the evidence and cost, and which you recommend. Respect the user's informed choice and hard constraints.
 
 State the observable change and the important behavior to preserve. Include only exclusions that
 settle a real boundary, and examples that distinguish success from today's behavior. Specify who
@@ -30,6 +32,7 @@ Freezing means recording the accepted text as a fixed revision; any change to a 
 the amendment procedure below. Record the spec review decision, the baseline it covers, and a
 retrievable copy or revision of the accepted text. A file in version control or a saved snapshot is
 enough. If the contract is spread over existing artifacts, identify which passages bind the work.
+If a new caller or state changes the supported paths, update the path map and affected examples in working notes before extending the patch.
 While implementing, update only task completion marks in the accepted planning artifacts. Keep test
 evidence and working design notes separately. Changing what a task means, moving an acceptance threshold or dropping a scenario is not
 progress tracking.

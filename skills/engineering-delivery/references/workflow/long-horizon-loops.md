@@ -43,7 +43,7 @@ estimate the whole-task benefit you could attain before you spend effort on one 
 examine the costs of scale, ownership and representation. Update the queue after every material
 result: a stage that was secondary before can become the next limit.
 
-Prefer the cheapest action that tells the options apart. The performance reference covers candidate
+Prefer the cheapest action that tells the options apart. The [performance guide](../techniques/performance-mechanisms.md) covers candidate
 mechanisms; do not try each one in turn without a reason. When local attempts stall, reconsider the
 representation or the limits of your evidence instead of making near-identical tweaks. The user does
 not have to tell you which cause to investigate next.
@@ -56,7 +56,7 @@ For each selected question:
 2. Prototype the minimum change and check it against an independent calculation or public contract.
    Include the relevant unfavorable cases and failures. Keep rejected results as information.
 3. Challenge substantive results with independent checks and follow the
-   [blind review gate](independent-review.md) for complex or consequential work. Agreement alone does not prove
+   [blind review gate](review-coordination.md) for complex or consequential work. Agreement alone does not prove
    that the result is correct.
 4. Integrate only the scope that the evidence supports, confirm that what you integrate is the same
    version you evaluated, and remeasure the actual outcome. A microbenchmark winner is still only a
@@ -93,11 +93,12 @@ freshness or correctness, or quietly moving measurement costs.
 
 ## Checkpoint so work survives interruptions
 
+Keep useful inputs, independent checks, source identities and a reproduction entry point as soon as you create them. Check their scope before reusing them.
 Keep a compact state from which you can resume: the best version, which version of each source and
 input you used, the entry points that reproduce the evidence, the decision, unresolved risks, pending
 jobs and the next action.
 Asset contracts, canonical inputs and scoped cleanup are described in
-[Architecture and scale](architecture-and-scale.md); link to them instead of copying their contents.
+[Architecture and scale](../techniques/architecture-and-scale.md); link to them instead of copying their contents.
 
 When you resume, check completed and pending work against the artifacts. Do not restart completed
 experiments, launch duplicate jobs, overwrite a frozen run, or treat a background completion as a new
@@ -137,7 +138,7 @@ setup, budget accounting or scheduling. Respect checks that the user owns and ru
 
 Accept a bounded task when its outcome and material risks are verified, including the blind review
 gate when that gate applies. Before handing off the result of an iterative blind review of code,
-have a [fresh reviewer assess the complete change](independent-review.md#check-the-findings-and-decide-whether-the-work-passes).
+have a [fresh reviewer assess the complete change](review-coordination.md#check-the-findings-and-decide-whether-the-work-passes).
 For open improvement, stop when any of these is true: the plausible remaining changes have too little
 expected benefit relative to their complexity, resource cost and uncertainty; the gain cannot be
 separated from variation at an affordable measurement cost; the remaining bottleneck needs evidence

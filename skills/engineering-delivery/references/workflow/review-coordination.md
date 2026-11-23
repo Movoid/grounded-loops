@@ -1,9 +1,6 @@
-# Independent review and forward tests
+# Coordinate independent engineering reviews
 
-Read this when delegating a substantive review, or when validating a skill by watching it being used
-on a realistic task. Match the scope of a review to the decision it informs; do not create reviews
-that have no distinct question or deliverable. A "forward test" is a trial that runs the instructions
-through such a task and grades what they actually produce.
+Use this when you own the delivery decision. Give each reviewer the inputs for their role, verify material findings, and record which revision passed. An independent verdict is not permission to act.
 
 ## Choose what to delegate and to whom
 
@@ -56,13 +53,13 @@ hand:
 
 - **Before implementation:** the exact proposed spec (including design passages that bind the
   implementation), the baseline file paths and the source evidence, plus the
-  [spec reviewer instructions](spec-reviewer.md). Ask whether this change is justified compared
+  [spec reviewer instructions](../reviewers/spec-reviewer.md). Ask whether this change is justified compared
   with what the project or the host application already does. Bring alternatives that matter (ones
   that could change the decision) and unresolved tradeoffs back to the user before freezing;
   respect the user's informed choice.
 - **After implementation:** the exact frozen spec revision (the accepted version, no longer open to
   silent change), the complete candidate (every changed file, not a sample) compared against the
-  original baseline, and the [implementation reviewer instructions](implementation-reviewer.md). Ask what the
+  original baseline, and the [implementation reviewer instructions](../reviewers/implementation-reviewer.md). Ask what the
   delivered result does.
 
 Do not give the reviewer earlier verdicts, the author's diagnosis, or the answer the author hopes to
@@ -128,56 +125,3 @@ failures and against an ordinary successful use. Substitute the simpler design a
 branches and tests it replaces. If the failures genuinely have different causes, or the current design
 still wins, state why with evidence before resuming local repairs. Carry the resulting design
 decision, not a growing list of special cases, into the next review.
-
-## Test the work in real use, not a rehearsal
-
-Match effort to the change and to the user's budget. For routine edits to instructions, a quick review
-of structure and source can be enough; say clearly that this is what was done. Preserve evidence
-gathered earlier rather than repeating a test suite that the change does not affect. A question
-answered in prose tests explanation; a task that produces an artifact tests use.
-
-When validating instructions, give the agents that follow them realistic requests and the original
-input files. Ask them to complete the work within a bounded local environment. Preserve the resulting
-files and the actual verification. Keep the intended answers and the grading criteria outside their
-context. Do not teach the failure in the prompt unless the real user request would contain that
-information.
-
-Use separate executors for the baseline instructions and the revised instructions. Keep their task
-text, their exact input files and versions, their tool access and the scope of their side effects
-equivalent. Snapshot the instructions and any references loaded conditionally. Worklogs are useful
-but self-reported; keep execution transcripts when the harness records them. Do not invent timing or
-token counts that the harness does not provide.
-
-Choose the comparison that answers the question: skill versus no skill measures whether the workflow
-is available at all; old versus new measures one revision. Do not substitute one comparison for the
-other. Keep shared tooling and task instructions the same on both sides, record which other
-instructions remain in effect on each side, including any differences, and distinguish the frozen tested version from later
-additions. A short, lightweight task can expose a loop behavior or an instruction defect; it cannot
-establish reliability over long runs or with nearly unlimited iteration.
-
-Give graders observable criteria, and require evidence from the
-artifacts. Checks that give the same result for the same inputs can verify calculations, or test the public
-interface's requirements against the repaired code. Qualitative review can assess whether the
-conclusion matches the user's actual objective. A file that merely exists, or that repeats a
-preferred phrase, is weak evidence.
-
-For blind comparisons, label the outputs A and B and keep the mapping from label to version outside
-the judge's context, so the judge does not know which output came from which version. Ask which
-output better completes the task, with concrete evidence, and allow a tie. Where practical, fix the
-criteria before seeing the outputs. If both pass, record that; do not force a winner in order to
-justify the revision. Before claiming improvement, inspect any requirements that were not tested and
-the execution cost, where available.
-
-When evaluating whether a skill helps a model, include tasks where the skill's extra steps should
-mostly stay unused. Look for constraints that suppress a good direct solution, for unnecessary tool
-or process cost, and for worse final outcomes — not only better records. Define benefit from each
-user's objective, including capability at scale where that is relevant. A few selected tasks cannot
-establish improvement on most tasks; broaden independent task coverage before making that claim. Do
-not tune repeatedly on the same losing example and then present the resulting development success as
-a general guarantee against regression.
-
-For loop behavior, inspect the next decisions and the evidence each one links to, an accepted version,
-the integrated checks, and a justified stop; round counts and elaborate records are not measures of
-success. Short tasks cannot establish reliability over hours without supervision. Audit comments and
-notes against the actual implementation and the raw evidence; keep the distinction between observed
-actions and self-reported worklogs.

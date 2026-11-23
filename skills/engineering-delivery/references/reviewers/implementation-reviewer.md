@@ -1,5 +1,7 @@
 # Implementation reviewer: did the candidate deliver the accepted change?
 
+Read the user’s objective, constraints and permissions. For a change, report insufficient evidence if the original baseline, frozen contract or complete candidate is missing. For a read-only conclusion, ask for the evidence needed to answer the question. A project note or saved revision is enough; no particular planning tool is required. Return your verdict to the coordinator; it does not authorize a release or another review.
+
 Start with the frozen spec revision (the accepted version, no longer open to silent change), the
 original baseline, and the exact complete candidate (every changed file, not a sample). Derive the
 expected outcomes from the contract before consulting the author's tests. If the spec under review
@@ -10,7 +12,7 @@ user's question, constraints and evidence criteria instead. Finding no defects i
 **If the project uses OpenSpec,** judge the candidate against the accepted revision of the requirements
 and its binding design decisions, even if the live change folder has since been edited. Checked tasks
 and schema validation do not show that the behavior works. If available, use `openspec-verify-change`
-to locate evidence, then check that evidence yourself. The [OpenSpec workflow](spec-workflow.md#use-openspec-optionally-when-the-project-already-uses-it)
+to locate evidence, then check that evidence yourself. The [OpenSpec workflow](../workflow/spec-workflow.md#use-openspec-optionally-when-the-project-already-uses-it)
 also describes how a change moves forward; the review itself does not authorize applying, syncing or archiving it.
 
 **Check both directions: from each promise to evidence, and from every change back to a reason.** For

@@ -2,13 +2,13 @@
 
 Review the exact proposed behavior against the user's objective, constraints and original baseline.
 Your deliverable is a decision on the spec, not a patch, a detailed architecture, or a review of an
-implementation that does not exist yet. Check the evidence independently. If the draft meets the
+implementation that does not exist yet. If the objective, baseline, or exact draft including binding design decisions is missing, say what you need. Use the project’s existing documents; no particular planning tool is required. Return the verdict to the coordinator; do not commission another review or authorize implementation. Check the evidence independently. If the draft meets the
 criteria on the first review, say so.
 
 **If the project uses OpenSpec,** read the proposed change to the requirements alongside any current
 spec it would change. Use the proposal to understand why the change is wanted, and include any
 design decisions the implementation must follow. Ask for the exact draft if the handoff is unclear.
-The [OpenSpec workflow](spec-workflow.md#use-openspec-optionally-when-the-project-already-uses-it)
+The [OpenSpec workflow](../workflow/spec-workflow.md#use-openspec-optionally-when-the-project-already-uses-it)
 points to tools such as `openspec-explore` for investigating an open question. A valid schema tells
 you nothing about whether the change is worth making. Return your verdict; leave edits to the author.
 

@@ -203,11 +203,11 @@ https://openjdk.org/jeps/448 。有公开回退不等于所有平台性能已验
 
 | 历史依据 | 当前归属 |
 | --- | --- |
-| `33fdc44` 入口「Define the decision and inspect existing mechanisms」：公开 API、维护成本、许可证与自建门槛 | [架构与规模](skills/evidence-driven-engineering/references/architecture-and-scale.md#look-for-a-maintained-mechanism-before-building-another) |
-| `33fdc44` 入口「Investigate established methods and actual assumptions」：研究适用性、保证前提、追踪实况分歧 | [模型与生命周期](skills/evidence-driven-engineering/references/model-and-lifecycle.md#check-applicability-and-trace-real-discrepancies) |
-| 归档初稿「Prototype the smallest meaningful adaptation」：独立比较可能影响结果的因素 | [实验](skills/evidence-driven-engineering/references/experiments.md#declare-the-comparison-before-seeing-its-result) |
-| `7b3bd25` 入口「Integrate without losing completed work or evidence」：核对评估版与实际交付工件 | [长程迭代](skills/evidence-driven-engineering/references/long-horizon-loops.md#verify-the-deliverable-and-decide-when-to-stop) |
-| 用户补充：全新上下文、可达触发证据、定向复核和全新终验分开 | [入口验收门槛](skills/evidence-driven-engineering/SKILL.md#challenge-complex-work-before-accepting-it)与[盲审参考](skills/evidence-driven-engineering/references/independent-review.md) |
+| `33fdc44` 入口「Define the decision and inspect existing mechanisms」：公开 API、维护成本、许可证与自建门槛 | [架构与规模](skills/engineering-delivery/references/techniques/architecture-and-scale.md#look-for-a-maintained-mechanism-before-building-another) |
+| `33fdc44` 入口「Investigate established methods and actual assumptions」：研究适用性、保证前提、追踪实况分歧 | [保证与推断](skills/engineering-delivery/references/techniques/inference.md#check-applicability-and-trace-real-discrepancies) |
+| 归档初稿「Prototype the smallest meaningful adaptation」：独立比较可能影响结果的因素 | [实验](skills/engineering-delivery/references/techniques/experiments.md#declare-the-comparison-before-seeing-its-result) |
+| `7b3bd25` 入口「Integrate without losing completed work or evidence」：核对评估版与实际交付工件 | [长程迭代](skills/engineering-delivery/references/workflow/long-horizon-loops.md#verify-the-deliverable-and-decide-when-to-stop) |
+| 用户补充：全新上下文、可达触发证据、定向复核和全新终验分开 | [入口验收门槛](skills/engineering-delivery/SKILL.md#deliver-a-reviewed-change)与[盲审参考](skills/engineering-delivery/references/workflow/review-coordination.md) |
 
 首轮全新审查指出，入口将门槛写成「复杂改动」，导致影响发布等重大决策的只读分析可以绕过审查。
 修订后，入口、实验参考与停止条件均覆盖复杂工程任务的实质结果，不以是否修改代码划界。
@@ -222,11 +222,11 @@ https://openjdk.org/jeps/448 。有公开回退不等于所有平台性能已验
 
 | PSL 历史依据 | 当前归属 |
 | --- | --- |
-| `834c71b` 将分页与行选择统一到 `RecordView`；维护文档要求合并等价状态与退出路径，并沿配置入口核对运行时行为 | [状态与触发](skills/evidence-driven-engineering/references/model-and-lifecycle.md#consolidate-state-and-trigger-work-on-change) |
-| `494ead8` 用既有块索引限制清理范围，保留精确匹配；`554cdb2` 让草稿解析随输入变化，保留有明确用途的轮询 | [状态与触发](skills/evidence-driven-engineering/references/model-and-lifecycle.md#consolidate-state-and-trigger-work-on-change) |
-| `554cdb2` 将 `afterCompletion.run()` 放进 `finally`，避免任务结束日志异常吞掉续接 | [所有权与完成](skills/evidence-driven-engineering/references/model-and-lifecycle.md#verify-ownership-completion-and-semantic-priority) |
-| `c8cba8e` 保留可选算法，用轮次固定算法身份；切换重置不兼容轮次，但不抹掉旧任务的清理责任 | [状态与触发](skills/evidence-driven-engineering/references/model-and-lifecycle.md#consolidate-state-and-trigger-work-on-change) |
-| `4febe40` 缩小包间接口并检查导入与可见性；`96af499` 的维护说明区分静态检查与隐式入口核对 | [边界与归属](skills/evidence-driven-engineering/references/architecture-and-scale.md#make-boundaries-reflect-ownership) |
-| `0bd8400` 在预计超额时压实两个仍在构建的集合，再按原额度检查，不减少合法成员 | [预算与归属](skills/evidence-driven-engineering/references/architecture-and-scale.md#keep-resource-budgets-consistent-with-ownership) |
+| `834c71b` 将分页与行选择统一到 `RecordView`；维护文档要求合并等价状态与退出路径，并沿配置入口核对运行时行为 | [状态与触发](skills/engineering-delivery/references/techniques/async-ownership.md#consolidate-state-and-trigger-work-on-change) |
+| `494ead8` 用既有块索引限制清理范围，保留精确匹配；`554cdb2` 让草稿解析随输入变化，保留有明确用途的轮询 | [状态与触发](skills/engineering-delivery/references/techniques/async-ownership.md#consolidate-state-and-trigger-work-on-change) |
+| `554cdb2` 将 `afterCompletion.run()` 放进 `finally`，避免任务结束日志异常吞掉续接 | [所有权与完成](skills/engineering-delivery/references/techniques/async-ownership.md#verify-ownership-completion-and-semantic-priority) |
+| `c8cba8e` 保留可选算法，用轮次固定算法身份；切换重置不兼容轮次，但不抹掉旧任务的清理责任 | [状态与触发](skills/engineering-delivery/references/techniques/async-ownership.md#consolidate-state-and-trigger-work-on-change) |
+| `4febe40` 缩小包间接口并检查导入与可见性；`96af499` 的维护说明区分静态检查与隐式入口核对 | [边界与归属](skills/engineering-delivery/references/techniques/architecture-and-scale.md#make-boundaries-reflect-ownership) |
+| `0bd8400` 在预计超额时压实两个仍在构建的集合，再按原额度检查，不减少合法成员 | [预算与归属](skills/engineering-delivery/references/techniques/architecture-and-scale.md#keep-resource-budgets-consistent-with-ownership) |
 
 这里的证据支持具体维护做法，不构成实际帧率提升或 Skill 效果的测量。

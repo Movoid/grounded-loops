@@ -3,7 +3,7 @@
 Read this when you make or evaluate a performance or quality claim. Use only the parts that are
 relevant to the claim. Runtime speed, model correctness and final user benefit need different
 evidence. For complex work, or work with significant consequences, apply the
-[blind review gate](independent-review.md) to the final analysis even when no code changes.
+[blind review gate](../workflow/review-coordination.md) to the final analysis even when no code changes.
 
 ## Declare the comparison before seeing its result
 
@@ -126,9 +126,3 @@ averaged away. For a claim about expected benefit, declare workload weights and 
 censored outcomes (outcomes known only up to a limit, such as a timeout). Show how the decision
 changes with plausible weights when the real distribution is unknown. An average over a selected
 fixture is not a measured expectation for the user population.
-
-## When the artifact being improved is a skill or workflow
-
-The comparison procedure lives in [Independent review and forward tests](independent-review.md). Use
-the quantitative controls above where relevant; do not duplicate that procedure or require a
-behavioral campaign for a routine instruction edit.
