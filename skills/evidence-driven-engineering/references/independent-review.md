@@ -1,165 +1,183 @@
 # Independent review and forward tests
 
-Read this when delegating a substantive review or validating a skill through use. Match the scope
-to the decision; avoid creating reviews that have no distinct question or deliverable.
+Read this when delegating a substantive review, or when validating a skill by watching it being used
+on a realistic task. Match the scope of a review to the decision it informs; do not create reviews
+that have no distinct question or deliverable. A "forward test" is a trial that runs the instructions
+through such a task and grades what they actually produce.
 
 ## Choose what to delegate and to whom
 
-Delegate a bounded uncertainty or deliverable that can proceed independently and be checked. Small
-implementations with explicit interfaces, focused regression tests, evidence collection and scoped
-documentation are suitable starting points. Keep tightly coupled architecture choices, experiment
-validity, failure reconciliation and acceptance with an integrator who understands the whole task.
-Delegate those too only when their context, authority and verification are sufficient. A subagent's
-confidence or apparent seniority never transfers the integrating agent's responsibility.
+Delegate a bounded uncertainty or a deliverable that can proceed independently and then be checked.
+Good starting points are small implementations with explicit interfaces, focused regression tests,
+evidence collection and documentation limited to a known scope. Keep tightly coupled architecture
+choices, experiment validity, failure reconciliation and acceptance with the agent who owns the whole
+task and understands it. Delegate those as well only when the subagent has enough context, authority
+and verification to handle them; a subagent's confidence or apparent seniority never transfers the
+responsibility of the agent who owns the whole task.
 
 Do not override the default model unless the user explicitly names a model or offers selectable
-models/capability tiers. A model directory or a skill recommendation creates no such permission.
-When choices are authorized, discover the exact available identifiers through the proper interface;
-do not guess names or variants. Do not hardcode model brands into a reusable workflow. Instructions
-about data and delegation still apply independently of model choice.
+models or capability tiers (for example, a cheaper weaker option versus a costlier stronger one). A
+model directory or a skill recommendation does not grant that permission. When choices are
+authorized, look up the exact available identifiers through the proper interface; do not guess names
+or variants. Do not hardcode model brands into a reusable workflow. The rules about data and
+delegation still apply no matter which model is chosen.
 
 Use observed task performance and the user's constraints, not a universal ranking. When the user
-offers a cheaper/faster but less capable tier, give it narrower file ownership, explicit invariants
-and an inexpensive verification path. Reserve a costlier/more capable option for ambiguity or
-consequential reasoning when justified and authorized. Speed/cost claims need actual data; tiers are
-assumptions until observed. A narrow successful assignment does not establish broad capability.
+offers a less capable option to save money or time, give it narrower file ownership (fewer files it may
+change), explicit invariants (conditions that must stay true) and an inexpensive way to verify the
+result. Reserve a costlier, more capable option for ambiguity or consequential reasoning when that is
+justified and authorized. Claims about speed or cost need actual data; a tier is an assumption until
+it has been observed. One narrow success does not establish broad capability.
 
-Before dispatch, specify goal, exact inputs, output format/path, write ownership, constraints,
-resource/time envelope and completion evidence. Provide necessary context without the intended
-answer. Require actual code/tests or evidence artifacts when the task needs them, not only a prose
-summary. Keep shared source writes and competing timing jobs serialized. Parallel delegation should
-save critical-path work rather than multiply reviews with the same question.
+Before dispatching work, specify the goal, the exact inputs, the output format and path, which files
+the subagent may write, the constraints, the resources and time allowed, and what evidence will show
+completion. Provide the context the task needs without giving the intended answer. When the task
+calls for code, tests or other evidence artifacts, require them, not only a prose summary. If several
+agents would write the same source files, or if timing-sensitive jobs would compete, run them one at
+a time. Parallel delegation should shorten the critical path rather than multiply reviews that ask
+the same question.
 
-On return, inspect the artifact against the contract. If failures reveal a missing brief or fixture,
-repair that cause; if they show a capability limit, shrink the assignment, take over, or escalate
-within the already authorized choices. Avoid repeated vague correction loops. A setup timeout is
-not a model ranking. Fresh agents and different models can share blind spots, so retain independent
-oracles and direct verification even when all reviewers agree.
+On return, inspect the artifact against the contract (the accepted specification plus the constraints
+that bind the work). If a failure shows that the task instructions or the test data were missing
+something, fix that; if it shows a limit of the model's capability, reduce the assignment, take the
+work over, or escalate to a stronger option that is already authorized. Avoid repeated rounds of
+vague correction. A setup timeout is not a ranking of models. Fresh agents and different models can
+share the same blind spots. Even when they agree, derive the expected result independently and
+check what the system actually does.
 
-## Start blind; give the reviewer the contract
+## Give the reviewer a fresh context and the contract
 
-For complex or consequential work, use a fresh subagent to challenge the candidate and iterate on
-verified findings. Start a new session with no author work or prior review conversation. Do not
-fork, resume or seed it with a summary of that conversation. Supply actual requirements, input
-semantics, documented scope limits and the exact candidate snapshot. Keep implementation logs,
-previous review outputs, the author's diagnosis and rationale, and the preferred verdict out of the
-review inputs; use an isolated snapshot if shared materials expose them. A neutral contract or
-baseline is appropriate when a compatibility claim requires it. Do not pass disputed assumptions
-off as scope limits.
+Use a fresh context independent of the author for each review checkpoint (a checkpoint that must pass
+before the next stage can continue). Supply the user's intent and hard constraints, including
+decisions made since the first request; you do not need to supply a word-for-word transcript. Include
+the original baseline (including relevant uncommitted work), the permissions in force and the inputs
+needed for verification. Choose the instructions and questions for the reviewer from the decision at
+hand:
 
-```text
-Review question and acceptance conditions:
-Required behavior, constraints and permission boundaries:
-Exact source snapshot, interfaces and relevant files:
-Raw evidence and verification entry points:
-Read/write scope, output location and permitted tools:
-Return the inspected identity and scope, source locations, applicable contract,
-reachable trigger, expected/observed behavior, impact and reproduction or evidence chain.
-```
+- **Before implementation:** the exact proposed spec (including design passages that bind the
+  implementation), the baseline file paths and the source evidence, plus the
+  [spec reviewer instructions](spec-reviewer.md). Ask whether this change is justified compared
+  with what the project or the host application already does. Bring alternatives that matter (ones
+  that could change the decision) and unresolved tradeoffs back to the user before freezing;
+  respect the user's informed choice.
+- **After implementation:** the exact frozen spec revision (the accepted version, no longer open to
+  silent change), the complete candidate (every changed file, not a sample) compared against the
+  original baseline, and the [implementation reviewer instructions](implementation-reviewer.md). Ask what the
+  delivered result does.
 
-Ask reviewers to try to falsify the claimed behavior, including at relevant boundaries, failure and
-recovery transitions. They can challenge the model, fixture, driver or interpretation as well as the
-implementation. Do not require a finding or a favorable verdict; a clean result covers only the
-inspected scope, not untested behavior.
+Do not give the reviewer earlier verdicts, the author's diagnosis, or the answer the author hopes to
+receive. Review the candidate itself, even when it contains a design constraint that was required.
+Ask for a verdict tied to the exact inputs, the scope inspected, and the evidence behind each finding
+that could change the decision; do not require a minimum number of findings. A reviewer returns
+their verdict to the agent coordinating the work; they do not commission another review of the same
+assignment.
 
-## Require a reachable trigger and check the finding
+## Check the findings and decide whether the work passes
 
-Reproduce where possible on the relevant implementation and inputs. Include the commands or test,
-initial state, triggering sequence, and actual result. When execution is unavailable, provide a
-traceable evidence chain from a valid entry through the guards and state transitions to the failure.
-For timing or concurrency claims, show why the assumed event order can occur under the real thread,
-queue and atomicity rules. “If A happens, B breaks” is not a defect report unless A is reachable.
-State any missing link and classify it as an unverified concern rather than a confirmed defect.
+Check three things separately: whether the triggering condition can actually occur (the premise),
+what the change does when it occurs (the effect), and whether the difference matters to the user or
+the contract (materiality). If only a mock or a hand-injected input supports the premise, report only
+what it demonstrates conditionally; do not turn it into a bug in the upstream code that produces the
+input, a mandatory test, or a required fix. If the contract itself requires handling that input, the
+contract supplies the reason. When a case is unsupported, prefer removing behavior that is not needed
+over adding defensive handling for that case. If a review reveals a tradeoff in the design that
+matters and the spec missed it, report it to the user with a concrete recommendation before another
+implementation round, even if the proposed mechanism technically meets the goal.
 
-The orchestrator checks reachability, the required behavior and impact on the same snapshot, and
-decides whether a fix is warranted; a failed reproduction calls for investigating the mismatch.
-Distinguish a confirmed defect from intended behavior, a known limitation, a driver/model error or a
-decision for the user. Do not silently turn an expected limitation into a new requirement. Repair
-verified defects that matter to acceptance, add a focused regression where practical, and record the
-disposition. Tell the user about relevant limitations, unresolved material risks and tradeoffs that
-need their decision.
+At the spec review checkpoint, revise the blockers that the evidence supports and resolve ambiguities
+that matter. Obtain a fresh pass on the complete revision that changes anything of substance; a check
+of only the last correction is not that pass. Record which revision was accepted so others can retrieve the exact text; see
+[the freeze and amendment policy](spec-workflow.md#freeze-the-accepted-behavior-not-the-algorithm).
+Do not start implementation after a review that failed, could not be obtained, or ended
+inconclusive. Passing review speaks only to quality; permission to implement still comes from the
+user's request and the workflow in force.
 
-## Follow up on fixes; accept from fresh context
+Gather the whole diff against the original baseline before the final review. It is reasonable to send
+the earlier reviewer a focused recheck of just the correction when their existing context helps, but
+that recheck is not the independent final review. Final acceptance of code requires at least one
+review, in a fresh context, of everything from the original baseline to the exact final candidate
+that still stands. Any revision that matters cancels the earlier pass; unrelated small documentation
+fixes, or resubmitting the same unchanged candidate, do not justify repeating the full review. If the
+checkpoint cannot be passed, say plainly what remains unverified. Stop once the contract is met and
+no blockers that matter and are supported by evidence remain.
 
-After the implementer fixes a verified finding, resume the reviewer who reported it in the same
-session. Ask them to verify the fix and continue reviewing the affected scope. If they find more
-issues, verify and fix them as needed, then return to that same reviewer. Reuse is the default for
-this loop: do not launch a new reviewer after every fix just to satisfy the closing gate. If the
-original session cannot continue, replace it as needed; treat that work as follow-up, not blind
-acceptance. A resumed session is never a fresh blind pass.
+## When the same module keeps failing
 
-Once the fix-and-follow-up loop converges, use a clean session for the next independent acceptance
-pass. Before closing complex or consequential work, run the relevant final checks and obtain at
-least one blind review of the final substantive result from a newly started subagent with no author
-work or prior review context. For an analysis or recommendation, supply the
-final evidence and claims to verify, withhold prior deliberation and verdicts, and require the
-reviewer to derive the conclusion from the evidence. Use the same neutral brief rules. Reconcile
-material findings; a material revision invalidates acceptance of the older snapshot and needs a
-fresh final pass. Except for the post-loop consolidation gate below, an unchanged, fully inspected
-result can use its existing fresh pass. Do not add rounds for reassurance once all applicable gates
-are met. If fresh review is unavailable or unauthorized, do the permitted checks and report the gate
-as unmet and the result as provisional. Do not treat local checks or a resumed reviewer as a
-substitute for fresh acceptance.
+If the same module or behavior fails three reviews in a row, each in a fresh context, the agent
+coordinating the work and the agent implementing it must stop before the next fix and reassess
+whether the design path is wrong. Act earlier when the shared cause is already clear. Count separate
+reviews of that behavior; three assertions of the same problem, repeated messages, or failures in
+unrelated areas do not count. This is a signal to stop, not a quota of reviews to run. Stop adding
+fixes for individual cases. Read the verified findings from the different rounds side by side,
+including what each earlier repair failed to explain. Trace them along one path that a user can
+follow. Ask which assumption is wrong: who owns the state or behavior, how the system tells two items
+or operations apart, which components depend on which, or how far a failure may spread. First discard
+findings whose premise never held; those do not call for an architectural rewrite either.
 
-## Consolidate after the first clean pass
+Use the frozen spec to decide what to change. Correct an isolated implementation defect directly. If
+a sound contract keeps failing under the same approach, keep the contract fixed and reconsider the
+implementation. Repeated failure alone does not justify amending the spec. If new evidence instead
+exposes a conflict, or shows that a decision fixed by the spec (such as scope, ownership or an
+acceptance threshold) no longer serves the user's goal, pause the affected work and follow the
+[full spec amendment procedure](spec-workflow.md#freeze-the-accepted-behavior-not-the-algorithm).
 
-After the candidate passes its first clean-context acceptance review with no material blockers,
-keep it recoverable and step back. Inspect the full diff from the task baseline
-and its affected boundaries, not just the latest fixes. Look for patches that make sense alone but together leak
-implementation details across abstractions or make the logic and structure harder to follow.
-For state and lifecycle changes, see
-[Consolidate state and trigger work on change](model-and-lifecycle.md#consolidate-state-and-trigger-work-on-change).
-Compare ownership, transitions and exit behavior before merging apparently duplicate state or paths.
-Simplify where it improves the design while preserving verified behavior and constraints. Stay
-within scope; record a reason to keep the design unchanged rather than manufacture a refactor.
+For recurring implementation defects, compare the current approach with a materially different one:
+move the decision to the consumer when the contract allows it, remove a layer, restore the baseline
+mechanism, or separate responsibilities. Try the promising alternative against the representative
+failures and against an ordinary successful use. Substitute the simpler design and remove the
+branches and tests it replaces. If the failures genuinely have different causes, or the current design
+still wins, state why with evidence before resuming local repairs. Carry the resulting design
+decision, not a growing list of special cases, into the next review.
 
-Run the relevant integrated checks and submit the resulting candidate to at least one different,
-fresh blind reviewer for final acceptance, even if the consolidation pass makes no edits. Ask
-them to assess the whole change for both correctness and structure, without the previous verdicts
-or the author's preferred design. Resolve material findings before closing; apply the same fresh
-acceptance rule to any subsequent material revision.
+## Test the work in real use, not a rehearsal
 
-## Test behavior rather than rehearsal
+Match effort to the change and to the user's budget. For routine edits to instructions, a quick review
+of structure and source can be enough; say clearly that this is what was done. Preserve evidence
+gathered earlier rather than repeating a test suite that the change does not affect. A question
+answered in prose tests explanation; a task that produces an artifact tests use.
 
-Match effort to the change and user's budget. Lightweight structure/source review can suffice for
-routine instruction edits; label it accordingly. Preserve earlier evidence rather than repeat an
-unaffected suite. A comprehension answer tests explanation; an artifact-producing task tests use.
+When validating instructions, give the agents that follow them realistic requests and the original
+input files. Ask them to complete the work within a bounded local environment. Preserve the resulting
+files and the actual verification. Keep the intended answers and the grading criteria outside their
+context. Do not teach the failure in the prompt unless the real user request would contain that
+information.
 
-When validating instructions, give executors realistic requests and raw artifacts. Ask them to
-complete the work within a bounded local environment. Preserve the resulting files and actual
-verification. Keep intended answers and grading criteria outside their context. Avoid teaching the
-failure in the prompt unless the real user request would contain that information.
+Use separate executors for the baseline instructions and the revised instructions. Keep their task
+text, their exact input files and versions, their tool access and the scope of their side effects
+equivalent. Snapshot the instructions and any references loaded conditionally. Worklogs are useful
+but self-reported; keep execution transcripts when the harness records them. Do not invent timing or
+token counts that the harness does not provide.
 
-Use separate executors for baseline and revised instructions. Keep their task text, input identities,
-tool access and side-effect scope equivalent. Snapshot the instructions and conditionally loaded
-references. Worklogs are useful but self-reported; retain execution transcripts when the harness
-exposes them. Do not invent timing or token counts missing from the harness.
+Choose the comparison that answers the question: skill versus no skill measures whether the workflow
+is available at all; old versus new measures one revision. Do not substitute one comparison for the
+other. Keep shared tooling and task instructions the same on both sides, record which other
+instructions remain in effect on each side, including any differences, and distinguish the frozen tested version from later
+additions. A short, lightweight task can expose a loop behavior or an instruction defect; it cannot
+establish reliability over long runs or with nearly unlimited iteration.
 
-Choose the comparison that answers the question: Skill versus no Skill measures availability of
-the workflow; old versus new measures a revision. Do not substitute one for the other. Keep shared
-tooling and task instructions symmetric, record any ambient instructions that remain, and distinguish
-the frozen tested version from later additions. A lightweight short task can expose a loop behavior
-or instruction defect; it cannot establish long-horizon reliability or nearly unlimited iteration.
+Give graders observable criteria, and require evidence from the
+artifacts. Checks that give the same result for the same inputs can verify calculations, or test the public
+interface's requirements against the repaired code. Qualitative review can assess whether the
+conclusion matches the user's actual objective. A file that merely exists, or that repeats a
+preferred phrase, is weak evidence.
 
-Give graders observable criteria and require evidence from artifacts. Deterministic checks can
-validate calculations or run a public contract against repaired code. Qualitative review can assess
-whether the conclusion matches the user's actual objective. A file merely existing or repeating a
-preferred phrase is a weak assertion.
+For blind comparisons, label the outputs A and B and keep the mapping from label to version outside
+the judge's context, so the judge does not know which output came from which version. Ask which
+output better completes the task, with concrete evidence, and allow a tie. Where practical, fix the
+criteria before seeing the outputs. If both pass, record that; do not force a winner in order to
+justify the revision. Before claiming improvement, inspect any requirements that were not tested and
+the execution cost, where available.
 
-For blind comparisons, label outputs A/B and keep the version mapping outside reviewer context.
-Ask which output better completes the task, with concrete evidence, and permit a tie. Freeze criteria
-before seeing outputs where practical. If both pass, record that; do not force a winner to justify
-the revision. Inspect untested requirements and the execution cost as available before claiming
-improvement.
+When evaluating whether a skill helps a model, include tasks where the skill's extra steps should
+mostly stay unused. Look for constraints that suppress a good direct solution, for unnecessary tool
+or process cost, and for worse final outcomes — not only better records. Define benefit from each
+user's objective, including capability at scale where that is relevant. A few selected tasks cannot
+establish improvement on most tasks; broaden independent task coverage before making that claim. Do
+not tune repeatedly on the same losing example and then present the resulting development success as
+a general guarantee against regression.
 
-When evaluating whether a skill helps the model, include cases where its extra workflow should stay
-mostly inactive. Look for constraints that suppress a good direct solution, unnecessary tool/process
-cost and worse final outcomes, not just better records. Define benefit from each user's objective,
-including capability at scale where relevant. A few selected tasks cannot establish improvement on
-most tasks; broaden independent task coverage before making that claim. Do not tune repeatedly on
-the same losing example and call the resulting development success a general regression guarantee.
-
-For loop behavior, inspect evidence-linked next decisions, an accepted version, integrated checks
-and a justified stop; round counts and elaborate records are not success measures. Short tasks cannot
-establish hours of unattended reliability. Audit comments and notes against actual implementation
-and raw evidence; preserve the distinction between observed actions and self-reported worklogs.
+For loop behavior, inspect the next decisions and the evidence each one links to, an accepted version,
+the integrated checks, and a justified stop; round counts and elaborate records are not measures of
+success. Short tasks cannot establish reliability over hours without supervision. Audit comments and
+notes against the actual implementation and the raw evidence; keep the distinction between observed
+actions and self-reported worklogs.

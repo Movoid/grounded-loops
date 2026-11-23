@@ -1,0 +1,50 @@
+# reusable-engineering-guidance Specification
+
+## Purpose
+
+Help readers make and explain engineering decisions on another project without needing the history of the project where a lesson was learned.
+
+## Requirements
+
+### Requirement: Teach the decision, not the case
+The skill entry, linked guidance and README SHALL explain when a decision arises, what evidence matters and how to act on it. They SHALL keep project histories, recognizable retellings and invented business scenarios out of reusable instructions. Technical details belong when they distinguish choices the reader needs to make.
+
+#### Scenario: A case revealed a useful rule
+- **WHEN** a lesson depends on a particular project's actors, data or incident to make sense
+- **THEN** the author states the underlying question and evidence in terms another project can use, leaving the case in its evidence record. Renaming the actors alone does not suffice.
+
+#### Scenario: A technical distinction changes the decision
+- **WHEN** generalizing a passage would erase a necessary condition, exception or difference between two technical concepts
+- **THEN** the author keeps and explains that distinction, without reconstructing the project that prompted it.
+
+### Requirement: Make instructions usable without guessing
+The guidance SHALL use plain language that identifies who acts, under what condition and what they do. It SHALL preserve the strength and scope of existing rules except for the requested changes. The Chinese overview and English guidance SHALL give compatible advice on the decisions they both cover.
+
+#### Scenario: A reader has no project history
+- **WHEN** a reader applies a changed instruction to a new situation
+- **THEN** the reader can explain the next action and why a different action would be appropriate if the relevant condition changed, without guessing what a metaphor or undefined term means.
+
+### Requirement: Test the promise that could break
+The skill SHALL tell readers to identify the requirement or supported observable consequence at risk, derive the expected result independently of the current implementation, and reuse a check that would catch the same regression. Add a permanent check only for meaningful missing coverage. An internal detail matters if a requirement binds it or evidence connects it to a consequential observable effect; where possible, test the effect directly.
+
+#### Scenario: A valid alternative fails a test
+- **WHEN** another implementation meets the same requirements but fails an assertion tied only to how the current implementation works
+- **THEN** the reader removes the assertion if it protects no obligation or existing checks already catch the same regression. If removal would leave a real obligation untested, the reader replaces it with a check of that obligation. Correct code does not change merely to satisfy the old assertion.
+
+#### Scenario: A real obligation is broken
+- **WHEN** a check fails because a requirement or a supported observable outcome is violated
+- **THEN** the reader retains coverage of that obligation and fixes the implementation rather than weakening the expected result.
+
+### Requirement: Check the premise separately from the consequence
+The skill SHALL distinguish evidence that a condition can occur on a supported path from evidence showing what happens if it occurs. Readers SHALL label a hypothetical as such. An invented input alone SHALL NOT justify a claim about a real producer, a review blocker or a permanent regression case. An explicit contract can require handling a condition even without an observed incident.
+
+#### Scenario: A fixture can force a disputed condition
+- **WHEN** a test demonstrates a failure only after forcing a state and reachability matters to the claim
+- **THEN** the reader looks for a requirement, source trace or observation supporting that premise. If it is ruled out, the reader drops the finding for that path; if unresolved, the reader reports the uncertainty instead of declaring a defect. The conditional result remains usable for what it shows.
+
+### Requirement: Stop when further testing has no identified purpose
+The guidance SHALL tell readers to run required checks and checks for the identified risks. After they pass, readers SHALL stop expanding or repeating tests unless a change, a failure or a specific unresolved risk gives another check a decision to settle. Missing required evidence SHALL NOT be reported as a pass.
+
+#### Scenario: Another variation is imaginable
+- **WHEN** required and relevant risk checks pass and a proposed variation would not distinguish a remaining failure that matters
+- **THEN** the reader stops rather than adding a case for completeness alone.

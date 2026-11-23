@@ -206,7 +206,7 @@ https://openjdk.org/jeps/448 。有公开回退不等于所有平台性能已验
 | `33fdc44` 入口「Define the decision and inspect existing mechanisms」：公开 API、维护成本、许可证与自建门槛 | [架构与规模](skills/evidence-driven-engineering/references/architecture-and-scale.md#look-for-a-maintained-mechanism-before-building-another) |
 | `33fdc44` 入口「Investigate established methods and actual assumptions」：研究适用性、保证前提、追踪实况分歧 | [模型与生命周期](skills/evidence-driven-engineering/references/model-and-lifecycle.md#check-applicability-and-trace-real-discrepancies) |
 | 归档初稿「Prototype the smallest meaningful adaptation」：独立比较可能影响结果的因素 | [实验](skills/evidence-driven-engineering/references/experiments.md#declare-the-comparison-before-seeing-its-result) |
-| `7b3bd25` 入口「Integrate without losing completed work or evidence」：核对评估版与实际交付工件 | [长程迭代](skills/evidence-driven-engineering/references/long-horizon-loops.md#stop-with-a-decision-not-a-ritual) |
+| `7b3bd25` 入口「Integrate without losing completed work or evidence」：核对评估版与实际交付工件 | [长程迭代](skills/evidence-driven-engineering/references/long-horizon-loops.md#verify-the-deliverable-and-decide-when-to-stop) |
 | 用户补充：全新上下文、可达触发证据、定向复核和全新终验分开 | [入口验收门槛](skills/evidence-driven-engineering/SKILL.md#challenge-complex-work-before-accepting-it)与[盲审参考](skills/evidence-driven-engineering/references/independent-review.md) |
 
 首轮全新审查指出，入口将门槛写成「复杂改动」，导致影响发布等重大决策的只读分析可以绕过审查。
