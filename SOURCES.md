@@ -5,21 +5,13 @@
 2026-10-21，根据用户要求，将本次会话中新增到
 `/home/MoonVoid/Dev/Agent/workspace/AGENTS/AGENTS.md` 的
 `Research, Prototyping and Independent Review` 章节迁为独立 Skill，并扩写执行步骤、
-判断条件、模板和评审题。原文件此前已有的长期规则保持原样，只留下本 Skill 的短入口。
+判断条件和模板。原文件此前已有的长期规则保持原样，只留下本 Skill 的短入口。
 
 初稿目录及写法参考用户指定的
 `/home/MoonVoid/Dev/Agent/custom-skills/computer-use-methodology`：英文正文、中文 README、
-来源记录及给定状态评审题。不复制其桌面操作规则、脚本或许可证。
+来源记录。不复制其桌面操作规则、脚本或许可证。
 
-本轮继续按用户要求参考两份原始文档，于 2026-10-21 阅读，链接指向当时的可变 `main`：
-
-- [OpenAI skill-creator](https://github.com/openai/codex/blob/main/codex-rs/skills/src/assets/samples/skill-creator/SKILL.md)：精简默认上下文、按需披露细节、授权范围不扩张，以及独立 forward-testing。给执行者真实任务、Skill 和必要原始材料，避免泄露作者结论。
-- [Anthropic skill-creator](https://github.com/anthropics/skills/blob/main/skills/skill-creator/SKILL.md)：`evals/evals.json`、旧版／修订版任务对照、检查实际产物及匿名比较。另阅读其 `agents/grader.md`、`agents/comparator.md` 和 `references/schemas.md`。
-
-这些文档作为写作与验证方法的参考，不是本仓库运行时依赖。本轮使用当前 harness 的 agent，
-没有下载或执行外部脚本、安装 Claude CLI、启动评审网页或进行自动描述优化。
-两种来源并非完全相同：本 Skill 采用清晰、有边界的触发描述，不复制过度扩张触发范围的建议；
-评估保留本地报告和产物，缺失的 token／耗时数据不补造。
+写作时参考了 [OpenAI skill-creator](https://github.com/openai/codex/blob/main/codex-rs/skills/src/assets/samples/skill-creator/SKILL.md) 和 [Anthropic skill-creator](https://github.com/anthropics/skills/blob/main/skills/skill-creator/SKILL.md)：入口精简，细节按需读取，工作流不扩大用户授权。两者都不是运行时依赖。
 
 ## 内容对应关系
 
@@ -75,29 +67,15 @@ Skill 的参考文件不依赖这些本地项目资料，也不要求未来任�
 https://arxiv.org/abs/1606.01530 。论文属于项目算法证据；本 Skill 不宣称任何方法在所有
 任务上更优，也不把该项目的算法保证推广为通用工程保证。
 
-## 验证状态
-
-正文、参考文件和评估材料为本次编写。原始情境题保留为理解检查；实际任务独立执行和
-验证结果另见 [evals/REPORT.md](evals/REPORT.md)。源项目回归不等于 Skill 效果评估，
-小样本对照也不等于对所有工程任务或所有模型的收益证明。
+## 检索方法
 
 按用户补充，论文搜索不预设 Asta、Exa 或其他服务的优先级。工具选择依据当前问题与返回证据，
 遇到无进展的路径就换方法；本次没有进行检索服务的效果排名。
-
-用户曾授权 2026-10-21 那轮 Skill 评估追加 `DeepSeek/deepseek-flash`。该模型只处理仓库内的合成任务，
-不访问 mod 资料，不参与 mod 开发；结果与默认 agent 分组记录。此授权不进入通用 Skill，
-不修改后续开发的模型配置或长期权限。
-
-实际使用还暴露了终态发布保护与完成清理混淆，以及评分器把未规定政策当成契约的问题。
-因此生命周期参考补充了分开验证的说明，评分材料标注额外假设；原始失败和独立盲审结论
-均保留。澄清后的同题重跑只作为定向回归，不能当作新的独立确认。
 
 ## 2026-10-22：架构与规模修订
 
 用户已将仓库移至 `/home/MoonVoid/Dev/Agent/custom-skills/evidence-driven-engineering`。
 本次只修改该源码仓库和旧 AGENTS 的加载路径，没有执行全局安装或修改模型设置。
-再次完整阅读上列 OpenAI／Anthropic 可变 `main` 文档：精简入口、条件读取、风险匹配和
-按用户要求调整验证规模。没有运行其外部脚本。本次未复用旧 Flash 单次授权。
 
 | 可复查的经验来源 | 提炼的方法及限制 |
 | --- | --- |
@@ -110,16 +88,7 @@ https://arxiv.org/abs/1606.01530 。论文属于项目算法证据；本 Skill �
 | [有限先验与观测适配（归档入口）](/home/MoonVoid/Dev/Agent/workspace/artifacts/praying-skeleton-locator-assets/README.md#历史与清理记录)；归档成员 `ghost-seek-no-feedback/integration-report.md:10` | 有限先验、真实有效负观测及首次正观测交接让现有两目标复用；没有添加新传感器档位，也不把未观测当成零。这里只引用当时的阶段模型，不把旧等待政策推广成通用规则。 |
 
 正文采用这些证据支持的决策过程，强调提前识别表示成本对能力边界的影响。引用数字各自
-保留磁盘、常驻内存、峰值与计时口径，单次游戏成功作为使用反馈记录。历史评估输入和旧结果保留，
-本次的轻量检查、停止的重评估准备及其局限见 [修订记录](evals/ARCHITECTURE_REPORT.md)。
-
-## 2026-10-22：随后授权的小样本工程对照
-
-用户重新授权使用指定 `DeepSeek/deepseek-flash`，每任务执行一至两次。本轮取两个合成任务，
-每任务分别提供旧版与修订版各一次，共四次执行和一次匿名文字审查。没有把旧轮次的授权
-自动延续，也没有用于 mod 开发。完整范围、原始结果、补充上限复现和审查处置见
-[工程对照记录](evals/FLASH_ARCHITECTURE_REPORT.md)。未测得总体或因果收益，没有发现需要
-继续改写 Skill 的通用缺口，故只补充验证记录。
+保留磁盘、常驻内存、峰值与计时口径，单次游戏成功作为使用反馈记录。
 
 同日用户报告3.1.0大范围实机准备缓慢；只读日志诊断见
 [实机准备延迟](/home/MoonVoid/Dev/Agent/workspace/artifacts/ghost-seek-runtime-3.1.0-20261022/diagnosis.md)。
@@ -152,54 +121,9 @@ https://arxiv.org/abs/1606.01530 。论文属于项目算法证据；本 Skill �
 https://github.com/openjdk/jdk21u/blob/master/src/java.base/share/classes/jdk/internal/util/ArraysSupport.java 、
 https://openjdk.org/jeps/448 。有公开回退不等于所有平台性能已验证；窄化跨平台范围必须取得用户授权。
 
-本轮新建两个轻量合成任务，指定 `DeepSeek/deepseek-flash` 各执行有／无 Skill 一次，共四次；
-另做独立契约检查和匿名产物审查。它们是受作者设计影响的开发评估，不代表未知任务分布，
-不能证明近乎无限迭代、长期可靠性或总体模型排名。冻结协议与输入位于
-`artifacts/evidence-driven-engineering-evaluation/iteration-5-loop/`，结果与实际指令迭代见
-[长程 Loop 记录](evals/LONG_HORIZON_REPORT.md)。随后按用户指定，以
-`Conpera-GPT/gpt-5.6-luna` 和冻结 v3 指令复用相同任务、检查器及驱动，再执行四次任务，
-单独记录在 [Luna 追加批次](evals/LUNA_LONG_HORIZON_REPORT.md)；两批指令快照不同，不合并
-为模型比较。两批均保留混合结果，没有通过反复改规则或补跑来制造总体优胜。
+## 工作流与写作依据
 
-用户随后强调 Skill 应保留原有能力、争取多数任务收益，并提醒大规模初始化的能力边界
-可能比小规模吞吐更重要。最终 v4 因此澄清按需使用、直接解题与预先声明的规模／资源／
-延迟取舍；没有为已有失利假设未测收益，也没有追加工程执行。静态覆盖检查不证明模型
-效果。当时的v4快照入口172行／12519UTF-8字节，六个参考按条件加载；历史七文件合计60982字节。
-后续 v8 的历史评估快照入口为66行／4694 UTF-8 字节，七文件合计51314字节。
-
-## 2026-10-23：困难任务与目的导向的候选修订
-
-后续仅以用户指定的 `Conpera-GPT/gpt-5.6-luna` 做模型对照。候选入口按用户要求精简，
-将流程作为服务于结果和证据的可选决策工具；明确区分自选方法失败与技术假设失败。
-困难开发题借鉴模组的所有权、缓存、测量及规模交互，采用独立检查和保留原始失败的协议。
-本轮仍未证明多数任务收益；开发题不能代替新任务确认，详细状态记录在评估报告中。
-
-同日按用户建议阅读 [Ponytail Skill](https://github.com/DietrichGebert/ponytail/blob/main/skills/ponytail/SKILL.md)
-及其 [2026-10-07 基准报告](https://github.com/DietrichGebert/ponytail/blob/main/benchmarks/results/2026-10-07-agentic.md)，
-均为当日可变 `main`，未安装或执行外部内容。借鉴完整调用链、最小完整改动和复用既有机制，
-并以本地失败后残留状态被后续提交的反例提出候选改进。该项目报告的成本与代码量收益
-不等于多数任务正确性提高，也没有复现或转移为本 Skill 的效果结论。
-
-## 一手写作指南复核
-
-2026-10-23，按用户要求先暂停新题，复核当前 [OpenAI skill-creator](https://github.com/openai/skills/blob/main/skills/.system/skill-creator/SKILL.md)、[OpenAI Skill 指南](https://developers.openai.com/codex/skills/)、[Anthropic 编写最佳实践](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices)、[Anthropic skill-creator](https://github.com/anthropics/skills/blob/main/skills/skill-creator/SKILL.md)、[Agent Skills 规范](https://agentskills.io/specification)及 [OpenAI eval-skills](https://developers.openai.com/blog/eval-skills)。链接是当日可变网页／主分支；提取文本、哈希及逐项判断保存在 `artifacts/evidence-driven-engineering-evaluation/iteration-7-luna/authoring-research/`，未安装或执行外部脚本。
-
-本次重点是专注一个工作目标、只补非显然的知识／机制、按风险给自由度、解释目的及按需加载。入口行数符合建议不等于效果成立，Codex／Claude 指南也不证明对 Luna 的收益。实际读取轨迹与 token 数据缺失，不将退步归因于未经验证的上下文负担。
-
-随后冻结v8的66行入口与六份参考，完成已知题诊断、新题确认、同一项目的两阶段接续及第三阶段
-大规模重复查询优化。结果有局部回归资产优势、平局及混合计时，没有证明多数任务收益。
-提交 `6117355` 收拢为这套实际测试包，保留各候选身份和原失败，不宣称精简导致改善或效果已达标。
-逐轮证据与暂停边界见 [当前记录](evals/CONTINUOUS_REPORT.md)；本机 iteration11/report.md、summary.json
-保留第三阶段完整口径。没有修改或继续优化源模组，也未增加外部工具权限。
-
-## 历史覆盖复核与盲审门槛
-
-以 `6117355` 为基线，对照 Git 中历次指令改动、首次 Git 提交前的归档初稿，以及后续冻结的实验版本。
-本机档案在 `artifacts/evidence-driven-engineering-evaluation/` 下，原始入口见
-`iteration-1/old-skill/SKILL.md`，最后一次精简前后的入口分别见
-`iteration-7-luna/instructions/v7/SKILL.md` 和 `iteration-8-luna/instructions/v8/SKILL.md`。
-保留已转移至参考文件的工作流、资产复用、公平比较及生命周期保护；不恢复固定阶段、模板或工具优先级。
-恢复或补强的决策规则如下：
+[OpenAI Skill 指南](https://developers.openai.com/codex/skills/)、[Anthropic 编写最佳实践](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices)和 [Agent Skills 规范](https://agentskills.io/specification)用于核对入口描述、目录结构和按需加载。[Ponytail Skill](https://github.com/DietrichGebert/ponytail/blob/main/skills/ponytail/SKILL.md)提供了沿完整调用链检查、优先复用现有机制的参考。
 
 | 历史依据 | 当前归属 |
 | --- | --- |
@@ -213,7 +137,6 @@ https://openjdk.org/jeps/448 。有公开回退不等于所有平台性能已验
 修订后，入口、实验参考与停止条件均覆盖复杂工程任务的实质结果，不以是否修改代码划界。
 第二轮指出，有些规则虽然在参考文件中，但按需阅读时缺少入口。现已从主入口直接指向新增机制前的复用检查，
 并将上游 API、服务与论文的外部保证纳入明确的适用性检查。
-这里验证的是规则覆盖和一致性，不将历史评估结果转移到新版本，也不宣称此次修订提高了模型表现。
 
 ## PSL 维护经验再提取
 
@@ -229,4 +152,4 @@ https://openjdk.org/jeps/448 。有公开回退不等于所有平台性能已验
 | `4febe40` 缩小包间接口并检查导入与可见性；`96af499` 的维护说明区分静态检查与隐式入口核对 | [边界与归属](skills/engineering-delivery/references/techniques/architecture-and-scale.md#make-boundaries-reflect-ownership) |
 | `0bd8400` 在预计超额时压实两个仍在构建的集合，再按原额度检查，不减少合法成员 | [预算与归属](skills/engineering-delivery/references/techniques/architecture-and-scale.md#keep-resource-budgets-consistent-with-ownership) |
 
-这里的证据支持具体维护做法，不构成实际帧率提升或 Skill 效果的测量。
+这里的证据支持具体维护做法，不构成实际帧率提升的测量。

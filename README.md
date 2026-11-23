@@ -26,6 +26,6 @@
 
 本次本机交接涉及三处：Magpie 的 `~/.config/magpie/library/skills/evidence-driven-engineering` 指向旧包；OpenCode 的 `~/.config/opencode/skills/evidence-driven-engineering` 指向前一链接；`~/.config/opencode/AGENTS.md` 显式要求旧名。切换时两处目录项改用 `engineering-delivery`，前者指向已验收版本的 `skills/engineering-delivery`，后者指向前者；同步显式调用。回退时恢复原来的两个名称、链接方向和调用，并使库链接指回旧修订 `d12f9cfc57b3570a2855633be355ec8f2e5007d4` 的 `skills/evidence-driven-engineering`。独立 worktree 中的候选可直接检查，无需切换现有安装。
 
-## 历史材料
+## 方法来源
 
-[来源与演变](SOURCES.md)和[旧版实验记录](evals/README.md)供追溯。记录中的结果属于当时的任务和版本，不能证明这个版本提高了 agent 的表现。
+各项工程方法的依据和适用范围见[来源与演变](SOURCES.md)。
