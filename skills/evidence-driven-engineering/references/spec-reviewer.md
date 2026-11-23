@@ -5,6 +5,13 @@ Your deliverable is a decision on the spec, not a patch, a detailed architecture
 implementation that does not exist yet. Check the evidence independently. If the draft meets the
 criteria on the first review, say so.
 
+**If the project uses OpenSpec,** read the proposed change to the requirements alongside any current
+spec it would change. Use the proposal to understand why the change is wanted, and include any
+design decisions the implementation must follow. Ask for the exact draft if the handoff is unclear.
+The [OpenSpec workflow](spec-workflow.md#use-openspec-optionally-when-the-project-already-uses-it)
+points to tools such as `openspec-explore` for investigating an open question. A valid schema tells
+you nothing about whether the change is worth making. Return your verdict; leave edits to the author.
+
 - **Start with the part of the system that already does this.** Trace a supported entry point, such as a user action or a system event, to its
   observable result. Then look for other callers and mechanisms that the host application or
   a dependency already provides. What works today? Can the existing mechanism meet the goal unchanged,

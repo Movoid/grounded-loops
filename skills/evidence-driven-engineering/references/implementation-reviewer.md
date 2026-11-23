@@ -7,6 +7,12 @@ cannot be identified for a change that must pass review, ask for it rather than 
 that can still be edited as the contract. For a read-only analysis, use the
 user's question, constraints and evidence criteria instead. Finding no defects is a valid result.
 
+**If the project uses OpenSpec,** judge the candidate against the accepted revision of the requirements
+and its binding design decisions, even if the live change folder has since been edited. Checked tasks
+and schema validation do not show that the behavior works. If available, use `openspec-verify-change`
+to locate evidence, then check that evidence yourself. The [OpenSpec workflow](spec-workflow.md#use-openspec-optionally-when-the-project-already-uses-it)
+also describes how a change moves forward; the review itself does not authorize applying, syncing or archiving it.
+
 **Check both directions: from each promise to evidence, and from every change back to a reason.** For
 each promise that matters, find the supported path (for example, a user action or a scheduled callback) and the evidence that
 the candidate delivers the promise and preserves what the spec protects. Then read the whole diff:
