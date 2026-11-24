@@ -15,8 +15,9 @@ from urllib.parse import unquote, urlsplit
 REPO = Path(__file__).resolve().parents[1]
 BUNDLE = REPO / "skills/composable-loops"
 # Import the grammar shipped with this checkout, including for --package copies.
+sys.dont_write_bytecode = True
 sys.path.insert(0, str(BUNDLE / "scripts"))
-from check_entry import ID, Invalid, checked_modes, document, label, public_entry
+from check_entry import ID, Invalid, checked_modes, document, file_reference, label, public_entry
 
 
 INVESTIGATION = Path("operators/investigation/SKILL.md")
@@ -81,11 +82,15 @@ def target(source, dest, locate):
     url = urlsplit(dest)
     if url.netloc or url.scheme or url.path.startswith("/"):
         return "external"
-    rel = Path(os.path.normpath(source.parent / unquote(url.path))) if url.path else source
+    return local_target(source, unquote(url.path), unquote(url.fragment), locate)
+
+
+def local_target(source, path, fragment, locate):
+    rel = Path(os.path.normpath(source.parent / path)) if path else source
     if rel.parts[:1] == ("..",) or rel.is_absolute():
         return "broken (relative path leaves checked tree)"
     state, actual = locate(rel)
-    if actual and url.fragment and actual.suffix == ".md" and unquote(url.fragment) not in markdown(actual)[0]:
+    if actual and fragment and actual.suffix == ".md" and fragment not in markdown(actual)[0]:
         return "broken fragment"
     return state
 
@@ -121,7 +126,8 @@ class Check:
         if kind == "skill":
             return "external"
         if kind == "file":
-            return target(source, value, self.locate)
+            path, fragment = file_reference(value)
+            return local_target(source, path, fragment, self.locate)
         name, mode = value.split("#")
         entry = Path("operators", name, "SKILL.md")
         if entry not in self.expected | self.files:

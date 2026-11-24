@@ -55,20 +55,26 @@ delivery#reviewed-change(goal, baseline; context)  → ReviewedChange，须完�
 python3 scripts/check_entry.py /path/to/operator
 ```
 
-两个检查器都使用 Python、PyYAML 和 markdown-it-py。维护者在仓库根目录运行整包检查。
+两个检查器都需要 Python、PyYAML 和 markdown-it-py。已验证的组合是 Python 3.14.10、PyYAML 6.0.4 和 markdown-it-py 4.2.0。维护者从完整仓库的根目录运行以下命令，检查器用该仓库判断哪些文件因裁剪而省略。
 
 ```sh
 python3 scripts/check-package.py
 python3 scripts/check-package.py --subset
 ```
 
-第一条核对完整包的入口、签名、本地依赖、链接和标题锚点。第二条只选公共入口和 Investigation，对照简单观测、所选方法及必需审查的不同结果。要检查实际裁剪的副本，加 `--package /path/to/composable-loops`。对于预期未安装的依赖，检查器会标明它阻塞哪条路径；本地结构损坏则以非零状态退出。外部或动态绑定另行报告，检查器不判断其可用性，也不代替实际审查。
+第一条核对完整包的入口、签名、本地依赖、链接和标题锚点。第二条只选公共入口和 Investigation，对照简单观测、所选方法及必需审查的不同结果。已将公共入口、公共读物和 Investigation 裁剪到独立目录时，从同一完整仓库运行下列命令，将路径换成实际副本。检查器会列出受缺失依赖阻塞的路径，本地结构损坏时以非零状态退出。外部或动态绑定的可用性由调用者确认。
+
+```sh
+python3 scripts/check-package.py --subset --package /path/to/composable-loops
+```
+
+副本的目录名须为 `composable-loops`。整包检查要求完整目录，`--subset` 覆盖公共入口加 Investigation 的裁剪方式。对其他自选组合，可逐个检查算子入口，再由消费者验证实际绑定。
 
 整包检查也会列出跨文件逐字重复的正文段落及其行号，便于维护者决定是否合并。此提示保留原有的结构检查退出状态。
 
 具体的 Loop 模式如果由包外提供，检查时用 `--external-loop 'ID#MODE'` 明确指出（可重复）。没有声明时，找不到目标视为错误；声明只说明来源，不验证外部模式是否可用，也不能盖过已知包内目标的损坏。
 
-普通相对链接和 `file:` 相对路径都按本地引用检查；写出检查目录就是错误。引用外部网页用完整 URL；由调用者提供的外部读物可用 `file:$reading` 显式绑定，无须把包外布局写成一串 `../`。
+正文里的本地读物写成普通 Markdown 相对链接，例如 `[说明](notes.md)`。签名的 `needs` 中，同一文件写成 `file:notes.md`。检查器核对解析出的相对链接和声明的相对文件依赖，两者越出检查目录都会报错。外部网页使用完整 URL，调用者提供的读物可通过 `file:$reading` 显式绑定。
 
 ## 方法来源
 

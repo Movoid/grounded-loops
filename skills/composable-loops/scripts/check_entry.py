@@ -4,8 +4,10 @@
 import argparse
 import re
 import sys
+from collections.abc import Hashable
 from functools import cache
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
+from urllib.parse import unquote, urlsplit
 
 import yaml
 from markdown_it import MarkdownIt
@@ -13,6 +15,7 @@ from markdown_it import MarkdownIt
 
 ID = r"[\w-]+"
 SLOT = rf"\${ID}"
+MERGE_KEY = object()
 
 
 class Invalid(ValueError):
@@ -22,11 +25,27 @@ class Invalid(ValueError):
 class Loader(yaml.SafeLoader):
     """PyYAML otherwise silently accepts the last of two public declarations."""
 
-    def construct_mapping(self, node, deep=False):
-        result = super().construct_mapping(node, deep)
-        if len(result) != len(node.value):
-            raise Invalid(f"duplicate YAML key in mapping at block line {node.start_mark.line + 1}")
-        return result
+    def __init__(self, stream):
+        super().__init__(stream)
+        self.checked_mappings = set()
+
+    def flatten_mapping(self, node):
+        # PyYAML revisits aliased mappings after merging inherited key/value pairs.
+        if node not in self.checked_mappings:
+            self.checked_mappings.add(node)
+            seen = set()
+            for key, _ in node.value:
+                if key.tag == "tag:yaml.org,2002:merge":
+                    value = MERGE_KEY  # distinct from the literal string '<<'
+                elif key.tag == "tag:yaml.org,2002:value":
+                    value = key.value
+                else:
+                    value = self.construct_object(key)
+                if isinstance(value, Hashable):
+                    if value in seen:
+                        raise Invalid(f"duplicate YAML key at block line {key.start_mark.line + 1}")
+                    seen.add(value)
+        super().flatten_mapping(node)
 
 
 def text(value):
@@ -61,6 +80,22 @@ def public_entry(source, expected, core=False):
     return modes
 
 
+@cache
+def file_reference(value):
+    """Return the local path and fragment used for a concrete reading."""
+    try:
+        ref = urlsplit(value)
+        path = unquote(ref.path, errors="strict")
+        fragment = unquote(ref.fragment, errors="strict")
+    except ValueError as exc:
+        raise Invalid(f"invalid file reference {value!r}") from exc
+    if (any(ch in value for ch in "\x00\t\r\n") or "\x00" in path or not (path or fragment)
+            or ref.scheme or ref.netloc or value.startswith("/") or path.startswith(("/", "\\"))
+            or PureWindowsPath(path).drive):
+        raise Invalid(f"expected a relative file path or fragment, got {value!r}")
+    return path, fragment
+
+
 def dependencies(mode):
     """Validate one public mode; yield (strength, conditional, use)."""
     mapping(mode, "mode")
@@ -88,6 +123,11 @@ def dependencies(mode):
                 rf"loop:(?:{SLOT}|{ID}#{ID})|skill:(?:{SLOT}|{ID})|file:(?:{SLOT}|[^$\s][^\n]*)", item
             ):
                 raise Invalid(f"needs.{strength}: invalid dependency {item!r}")
+            if item.startswith("file:") and not item.startswith("file:$"):
+                try:
+                    file_reference(item.removeprefix("file:"))
+                except Invalid as exc:
+                    raise Invalid(f"needs.{strength}: {exc}") from exc
             yield strength, conditional, item
 
 

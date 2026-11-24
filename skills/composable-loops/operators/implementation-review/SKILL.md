@@ -78,17 +78,17 @@ If the contract explicitly requires an operation to succeed or fail as a whole, 
 Do not invent the intended value of malformed input. Flag rejection that is too broad, recovery that
 is not needed, and abstractions with no present consumer.
 
-**Decide what to do with a failing test.** Derive the expected result from the requirement or from
-evidence of an observable consequence, independently of the code under review. Which regression
-would this assertion catch? Could a different implementation satisfy the requirement and still fail?
+**Explain a failing test to the candidate author.** Derive the expected result from the requirement
+or an observable consequence. Which regression would this assertion catch? Could a correct
+implementation still fail it? Return the evidence and your recommendation in the verdict. The
+authorized author owns changes to the candidate and its tests.
 
-- If the implementation breaks the promise, fix it and retain a check that catches the violation.
-- If only the assertion fails and the implementation meets the contract, remove the assertion if it
-  protects no obligation. If it protects a real obligation, check
-  whether other coverage already catches the same regression. If so, remove the redundant assertion;
-  if not, replace it with a check of the obligation. Do not change correct code to satisfy the old test.
-- Assert an internal detail when the contract requires that detail. If the reason it matters is a
-  demonstrated effect on callers, test the effect directly where possible.
+- If the implementation breaks the promise, identify the violation and the check that would catch it after repair.
+- If the implementation meets the contract, recommend removing an assertion that protects no obligation
+  or duplicates existing coverage. If removing it would leave an obligation uncovered, describe the
+  replacement check and which behavior it must distinguish.
+- Identify any internal detail the contract explicitly requires. Where the obligation concerns an
+  observable effect on callers, recommend checking that effect directly.
 
 Use a forced condition to diagnose consequences. Do not make it a permanent case or a blocker solely
 because a fixture can create it. If evidence rules the condition out, drop the finding for that path.
