@@ -17,14 +17,14 @@
 
 | 原章节经验 | 当前入口与按需参考 |
 | --- | --- |
-| 目标、约束、现有架构和基线 | 入口的工作 Loop；long-horizon-loops |
+| 目标、约束、现有架构和基线 | Delivery / Investigation；extended-investigation |
 | 优先已有实现和库，避免基础设施不断扩张 | 入口的完整修复与已有资产复用；architecture-and-scale |
-| 按问题与检索结果选用 Asta、Exa、paper-search，核对原始研究及适用假设 | 入口的疑点选择；model-and-lifecycle |
-| 真实行为、配置与缓存造成的模型偏差 | model-and-lifecycle |
+| 按问题与检索结果选用 Asta、Exa、paper-search，核对原始研究及适用假设 | Investigation；inference |
+| 真实行为、配置与缓存造成的模型偏差 | inference；async-ownership |
 | 隔离原型、小规模正确性与实际规模验证 | architecture-and-scale；experiments |
 | 公平比较、完整流程、预算和统计口径 | experiments |
-| 独立复算、保留失败、源码与输出身份 | experiments；long-horizon-loops |
-| 新上下文盲审、并行分工、复现和持续修正 | independent-review |
+| 独立复算、保留失败、源码与输出身份 | experiments；extended-investigation |
+| 新上下文盲审、并行分工、复现和持续修正 | Spec Review、Implementation Review；review-coordination |
 | 复用工程结构，核对测量版与交付版 | 入口的集成检查；experiments |
 
 ## 项目经验的证据入口
@@ -127,11 +127,11 @@ https://openjdk.org/jeps/448 。有公开回退不等于所有平台性能已验
 
 | 历史依据 | 当前归属 |
 | --- | --- |
-| `33fdc44` 入口「Define the decision and inspect existing mechanisms」：公开 API、维护成本、许可证与自建门槛 | [架构与规模](skills/engineering-delivery/references/techniques/architecture-and-scale.md#look-for-a-maintained-mechanism-before-building-another) |
-| `33fdc44` 入口「Investigate established methods and actual assumptions」：研究适用性、保证前提、追踪实况分歧 | [保证与推断](skills/engineering-delivery/references/techniques/inference.md#check-applicability-and-trace-real-discrepancies) |
-| 归档初稿「Prototype the smallest meaningful adaptation」：独立比较可能影响结果的因素 | [实验](skills/engineering-delivery/references/techniques/experiments.md#declare-the-comparison-before-seeing-its-result) |
-| `7b3bd25` 入口「Integrate without losing completed work or evidence」：核对评估版与实际交付工件 | [长程迭代](skills/engineering-delivery/references/workflow/long-horizon-loops.md#verify-the-deliverable-and-decide-when-to-stop) |
-| 用户补充：全新上下文、可达触发证据、定向复核和全新终验分开 | [入口验收门槛](skills/engineering-delivery/SKILL.md#deliver-a-reviewed-change)与[盲审参考](skills/engineering-delivery/references/workflow/review-coordination.md) |
+| `33fdc44` 入口「Define the decision and inspect existing mechanisms」：公开 API、维护成本、许可证与自建门槛 | [架构与规模](skills/composable-loops/operators/delivery/references/architecture-and-scale.md#look-for-a-maintained-mechanism-before-building-another) |
+| `33fdc44` 入口「Investigate established methods and actual assumptions」：研究适用性、保证前提、追踪实况分歧 | [保证与推断](skills/composable-loops/operators/investigation/references/inference.md#check-applicability-and-trace-real-discrepancies) |
+| 归档初稿「Prototype the smallest meaningful adaptation」：独立比较可能影响结果的因素 | [实验](skills/composable-loops/operators/investigation/references/experiments.md#declare-the-comparison-before-seeing-its-result) |
+| `7b3bd25` 入口「Integrate without losing completed work or evidence」：核对评估版与实际交付工件 | [长程迭代](skills/composable-loops/operators/delivery/references/iterative-delivery.md#verify-the-deliverable-and-decide-when-to-stop) |
+| 用户补充：全新上下文、可达触发证据、定向复核和全新终验分开 | [入口验收门槛](skills/composable-loops/operators/delivery/SKILL.md)与[盲审参考](skills/composable-loops/operators/delivery/references/review-coordination.md) |
 
 首轮全新审查指出，入口将门槛写成「复杂改动」，导致影响发布等重大决策的只读分析可以绕过审查。
 修订后，入口、实验参考与停止条件均覆盖复杂工程任务的实质结果，不以是否修改代码划界。
@@ -145,11 +145,11 @@ https://openjdk.org/jeps/448 。有公开回退不等于所有平台性能已验
 
 | PSL 历史依据 | 当前归属 |
 | --- | --- |
-| `834c71b` 将分页与行选择统一到 `RecordView`；维护文档要求合并等价状态与退出路径，并沿配置入口核对运行时行为 | [状态与触发](skills/engineering-delivery/references/techniques/async-ownership.md#consolidate-state-and-trigger-work-on-change) |
-| `494ead8` 用既有块索引限制清理范围，保留精确匹配；`554cdb2` 让草稿解析随输入变化，保留有明确用途的轮询 | [状态与触发](skills/engineering-delivery/references/techniques/async-ownership.md#consolidate-state-and-trigger-work-on-change) |
-| `554cdb2` 将 `afterCompletion.run()` 放进 `finally`，避免任务结束日志异常吞掉续接 | [所有权与完成](skills/engineering-delivery/references/techniques/async-ownership.md#verify-ownership-completion-and-semantic-priority) |
-| `c8cba8e` 保留可选算法，用轮次固定算法身份；切换重置不兼容轮次，但不抹掉旧任务的清理责任 | [状态与触发](skills/engineering-delivery/references/techniques/async-ownership.md#consolidate-state-and-trigger-work-on-change) |
-| `4febe40` 缩小包间接口并检查导入与可见性；`96af499` 的维护说明区分静态检查与隐式入口核对 | [边界与归属](skills/engineering-delivery/references/techniques/architecture-and-scale.md#make-boundaries-reflect-ownership) |
-| `0bd8400` 在预计超额时压实两个仍在构建的集合，再按原额度检查，不减少合法成员 | [预算与归属](skills/engineering-delivery/references/techniques/architecture-and-scale.md#keep-resource-budgets-consistent-with-ownership) |
+| `834c71b` 将分页与行选择统一到 `RecordView`；维护文档要求合并等价状态与退出路径，并沿配置入口核对运行时行为 | [状态与触发](skills/composable-loops/operators/delivery/references/async-ownership.md#consolidate-state-and-trigger-work-on-change) |
+| `494ead8` 用既有块索引限制清理范围，保留精确匹配；`554cdb2` 让草稿解析随输入变化，保留有明确用途的轮询 | [状态与触发](skills/composable-loops/operators/delivery/references/async-ownership.md#consolidate-state-and-trigger-work-on-change) |
+| `554cdb2` 将 `afterCompletion.run()` 放进 `finally`，避免任务结束日志异常吞掉续接 | [所有权与完成](skills/composable-loops/operators/delivery/references/async-ownership.md#verify-ownership-completion-and-semantic-priority) |
+| `c8cba8e` 保留可选算法，用轮次固定算法身份；切换重置不兼容轮次，但不抹掉旧任务的清理责任 | [状态与触发](skills/composable-loops/operators/delivery/references/async-ownership.md#consolidate-state-and-trigger-work-on-change) |
+| `4febe40` 缩小包间接口并检查导入与可见性；`96af499` 的维护说明区分静态检查与隐式入口核对 | [边界与归属](skills/composable-loops/operators/delivery/references/architecture-and-scale.md#make-boundaries-reflect-ownership) |
+| `0bd8400` 在预计超额时压实两个仍在构建的集合，再按原额度检查，不减少合法成员 | [预算与归属](skills/composable-loops/operators/delivery/references/architecture-and-scale.md#keep-resource-budgets-consistent-with-ownership) |
 
 这里的证据支持具体维护做法，不构成实际帧率提升的测量。
