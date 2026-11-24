@@ -49,7 +49,13 @@ delivery#reviewed-change(goal, baseline; context)  → ReviewedChange，须完�
 
 ## 维护时怎样检查包
 
-维护者需要 Python、PyYAML 和 markdown-it-py（解析 Markdown 的可见结构）。在仓库根目录运行：
+作者可以先检查一个新算子的格式。在安装的公共包目录运行下面的命令，参数可以是仓库外的算子目录，也可以是其中的 `SKILL.md`。命令只读取该入口，检查名称、描述、模式、参数和依赖声明，格式错误时给出位置并以非零状态退出。实际绑定与冷交接仍由消费者验证。
+
+```sh
+python3 scripts/check_entry.py /path/to/operator
+```
+
+两个检查器都使用 Python、PyYAML 和 markdown-it-py。维护者在仓库根目录运行整包检查。
 
 ```sh
 python3 scripts/check-package.py
@@ -57,6 +63,8 @@ python3 scripts/check-package.py --subset
 ```
 
 第一条核对完整包的入口、签名、本地依赖、链接和标题锚点。第二条只选公共入口和 Investigation，对照简单观测、所选方法及必需审查的不同结果。要检查实际裁剪的副本，加 `--package /path/to/composable-loops`。对于预期未安装的依赖，检查器会标明它阻塞哪条路径；本地结构损坏则以非零状态退出。外部或动态绑定另行报告，检查器不判断其可用性，也不代替实际审查。
+
+整包检查也会列出跨文件逐字重复的正文段落及其行号，便于维护者决定是否合并。此提示保留原有的结构检查退出状态。
 
 具体的 Loop 模式如果由包外提供，检查时用 `--external-loop 'ID#MODE'` 明确指出（可重复）。没有声明时，找不到目标视为错误；声明只说明来源，不验证外部模式是否可用，也不能盖过已知包内目标的损坏。
 

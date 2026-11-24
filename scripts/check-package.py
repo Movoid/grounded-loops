@@ -11,133 +11,20 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
-import yaml
-from markdown_it import MarkdownIt
-
 
 REPO = Path(__file__).resolve().parents[1]
 BUNDLE = REPO / "skills/composable-loops"
+# Import the grammar shipped with this checkout, including for --package copies.
+sys.path.insert(0, str(BUNDLE / "scripts"))
+from check_entry import ID, Invalid, checked_modes, document, label, public_entry
+
+
 INVESTIGATION = Path("operators/investigation/SKILL.md")
-ID = r"[\w-]+"
-SLOT = rf"\${ID}"
-
-
-class Invalid(ValueError):
-    pass
-
-
-class Loader(yaml.SafeLoader):
-    """PyYAML otherwise silently accepts the last of two public declarations."""
-
-    def construct_mapping(self, node, deep=False):
-        result = super().construct_mapping(node, deep)
-        if len(result) != len(node.value):
-            raise Invalid(f"duplicate YAML key in mapping at block line {node.start_mark.line + 1}")
-        return result
-
-
-def text(value):
-    return isinstance(value, str) and bool(value.strip())
-
-
-def mapping(value, label):
-    if not isinstance(value, dict) or not all(text(key) for key in value):
-        raise Invalid(f"{label} must be a mapping with nonempty string keys")
-    return value
-
-
-def yaml_mapping(source, label):
-    try:
-        return mapping(yaml.load(source, Loader=Loader), label)
-    except yaml.YAMLError as exc:
-        raise Invalid(f"{label}: {exc}") from exc
-
-
-def public_entry(source, expected, core=False):
-    match = FRONT_MATTER.match(source)
-    if not match:
-        raise Invalid("missing YAML front matter")
-    meta = yaml_mapping(match[1], "front matter")
-    if meta.get("name") != expected or not text(meta.get("description")):
-        raise Invalid(f"expected name: {expected} and a nonempty description")
-    if core:
-        return {}
-    modes = yaml_mapping(signature(source), "call signature")
-    if not modes:
-        raise Invalid("empty call signature")
-    return modes
-
-
-def dependencies(mode):
-    """Validate one public mode; yield (strength, conditional, use)."""
-    mapping(mode, "mode")
-    fields = {"in", "out", "needs", "effects", "then"}
-    if fields - mode.keys() or mode.keys() - (fields | {"optional"}):
-        raise Invalid(f"expected in, out, needs, effects, then and optionally optional; got {list(mode)}")
-    for key in ("out", "effects", "then"):
-        if not text(mode[key]):
-            raise Invalid(f"{key} must be nonempty text")
-    for key in ("in", "optional"):
-        if not all(text(v) for v in mapping(mode.get(key, {}), key).values()):
-            raise Invalid(f"{key}: expected argument names mapped to nonempty meanings")
-    if mode["in"].keys() & mode.get("optional", {}).keys():
-        raise Invalid("same argument in both in and optional")
-    for strength, group in mapping(mode["needs"], "needs").items():
-        if strength not in ("required", "optional") or not isinstance(group, list) or not group:
-            raise Invalid(f"needs.{strength}: expected a nonempty required or optional list")
-        for item in group:
-            conditional = isinstance(item, dict)
-            if conditional:
-                if item.keys() != {"when", "use"} or not text(item["when"]):
-                    raise Invalid(f"needs.{strength}: expected {{when: condition, use: dependency}}")
-                item = item["use"]
-            if not text(item) or not re.fullmatch(
-                rf"loop:(?:{SLOT}|{ID}#{ID})|skill:(?:{SLOT}|{ID})|file:(?:{SLOT}|[^$\s][^\n]*)", item
-            ):
-                raise Invalid(f"needs.{strength}: invalid dependency {item!r}")
-            yield strength, conditional, item
 
 
 @cache
 def read(path):
     return path.read_text(encoding="utf-8")
-
-
-FRONT_MATTER = re.compile(r"\A---[ \t]*\n(.*?)^---[ \t]*$", re.M | re.S)
-PARSER = MarkdownIt("commonmark")
-
-
-@cache
-def document(source):
-    # Front matter is metadata, not a heading. Keep Markdown source line numbers.
-    meta = FRONT_MATTER.match(source)
-    if meta:
-        source = "\n" * source.count("\n", 0, meta.end()) + source[meta.end():]
-    return PARSER.parse(source)
-
-
-def label(children):
-    return "".join(t.content for t in children if t.type in ("text", "code_inline"))
-
-
-def signature(source):
-    tokens = document(source)
-    active = False
-    seen = False
-    body = None
-    for i, token in enumerate(tokens):
-        if token.level != 0:
-            continue
-        if token.type == "heading_open" and token.tag in ("h1", "h2"):
-            active = token.tag == "h2" and label(tokens[i + 1].children) == "Call signature"
-            if active and seen:
-                raise Invalid("duplicate ## Call signature section")
-            seen |= active
-        elif active and body is None and token.type == "fence" and token.info.strip() in ("yaml", "yml"):
-            body = token.content
-    if body is None:
-        raise Invalid("missing fenced YAML under ## Call signature")
-    return body
 
 
 class ExplicitAnchors(HTMLParser):
@@ -181,6 +68,13 @@ def local_file(base, rel, present="installed"):
     if not path.resolve().is_relative_to(base) or not path.is_file():
         return "broken", None
     return present, path
+
+
+def prose_paragraphs(source):
+    tokens = document(source)
+    for i, token in enumerate(tokens):
+        if token.type == "paragraph_open" and token.level == 0:
+            yield " ".join(tokens[i + 1].content.split()), token.map[0] + 1
 
 
 def target(source, dest, locate):
@@ -284,6 +178,7 @@ class Check:
         if self.root.name != BUNDLE.name:
             self.errors.append(f"package directory must be named {BUNDLE.name}")
         declarations = []
+        paragraphs = {}
         documents = self.files | self.expected | {Path("SKILL.md")}
         for rel in sorted(filter(self.selected, documents)):
             state, path = self.locate(rel)
@@ -292,23 +187,25 @@ class Check:
                 continue
             for line, dest in markdown(path)[1]:
                 self.report(f"{rel}:{line}", dest, target(rel, dest, self.locate))
+            if not self.subset:
+                for text, line in prose_paragraphs(read(path)):
+                    paragraphs.setdefault(text, []).append((rel, line))
             core = rel == Path("SKILL.md")
             if not core and not (len(rel.parts) == 3 and rel.match("operators/*/SKILL.md")):
                 continue
             try:
-                modes = public_entry(read(path), BUNDLE.name if core else rel.parent.name, core)
-                self.modes[rel] = set()
-                for name, mode in modes.items():
-                    try:
-                        if not re.fullmatch(ID, name):
-                            raise Invalid(f"invalid mode name {name!r}")
-                        for strength, conditional, use in list(dependencies(mode)):
-                            declarations.append((rel, name, strength, conditional, use))
-                        self.modes[rel].add(name)
-                    except Invalid as exc:
-                        self.errors.append(f"{rel}#{name}: {exc}")
+                modes, errors = checked_modes(read(path), BUNDLE.name if core else rel.parent.name, core)
+                self.errors.extend(f"{rel}{error}" for error in errors)
+                self.modes[rel] = set(modes)
+                for name, uses in modes.items():
+                    declarations.extend((rel, name, *use) for use in uses)
             except Invalid as exc:
                 self.errors.append(f"{rel}: {exc}")
+
+        for locations in paragraphs.values():
+            if len({rel for rel, _ in locations}) > 1:
+                self.notes.add("advisory: duplicate paragraph: " + ", ".join(
+                    f"{rel}:{line}" for rel, line in locations))
 
         for rel, mode, strength, _, use in declarations:
             self.report(f"{rel}#{mode} needs.{strength}", use, self.binding(rel, use))

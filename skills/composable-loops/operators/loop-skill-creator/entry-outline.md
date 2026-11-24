@@ -22,4 +22,6 @@ Below the signature teach the executor how to decide, when to stop or escalate, 
 
 Before handoff, copy the directory into a disposable set. Have an independent consumer discover it, bind from the signature, and exercise ordinary and adverse cases. If the selected path requires a dependency, also withhold it and check that the consumer identifies the blocked operation. A dependency-free comparison needs only its declared inputs. Check removal affects discovery without editing peers. Keep run-specific inputs and observations outside reusable guidance.
 
+## Exercise the fallback
+
 Use the grouped `needs` contract for each mode. Distinguish an optional argument from an optional aid, and either strength from a `when` condition. If there is a relevant optional aid, check the path with it and without it (including an unavailable child prerequisite): the result must retain the same assurance by the declared fallback. If it cannot, declare the dependency required. Do not invent dependencies for a leaf. If a promise relies on retained state, name what must survive transfer; if it relies on independence, name what the new context may receive.
