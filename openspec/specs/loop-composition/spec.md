@@ -35,6 +35,10 @@ Each operator SHALL describe the conditions for continuing, revising the approac
 - **WHEN** a reviewer delivers an evidenced Revise verdict on the identified candidate
 - **THEN** its own one-shot assignment is complete but the caller's acceptance gate remains closed. The caller applies its local-repair, direction-check or escalation condition; missing evidence does not justify either passing or inventing a defect.
 
+#### Scenario: A later pass edits a previously checked artifact
+- **WHEN** a second pass revises a factual draft for a particular audience
+- **THEN** its caller supplies the checked revision, the factual constraints that still apply and their evidence. Acceptance covers those constraints and the audience’s agreed reading task on the same complete revision. A draft verified only for factual accuracy remains a partial checkpoint.
+
 ### Requirement: Compose only the next justified work
 An orchestrator SHALL select direct execution, a named child or another orchestrator according to the current goal, uncertainty, available guarantees and cost. It SHALL construct or revise the current dependency graph or sequence in response to evidence, dispatch only ready work and stop decomposing once an authorized worker can deliver and verify a bounded result. Simple tasks need no orchestration.
 

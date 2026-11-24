@@ -13,7 +13,9 @@ Discover immediate `operators/*/SKILL.md` entries in the chosen installation, or
 
 ## Use the smallest composition that can answer the question
 
-A leaf returns one decision. In a pipeline, bind a named result from the first call to a named input of the second. Branch on evidence: a sound negative finding can end the branch successfully. Fan out only when inputs, resources and effects allow the work to proceed independently; at the join, check the combined promise, not just its parts. Recurse on a smaller, decidable question with a stopping condition and remaining budget. Once the inputs for the next step are known, choose among the modes available then. One bounded delivery can use several reviewers. Appoint a coordinator when someone must own dependencies, competing resources or the combined result across assignments. A temporary sequence needs neither a new directory nor a coordinator; author a reusable entry when it adds a distinct promise. See [worked compositions](references/composition.md).
+A leaf returns one decision. In a pipeline, bind a named result from the first call to a named input of the second. If the next call revises that result, pass along the requirements that still apply and the evidence behind them. The caller checks those requirements together with the new objective on the version it accepts.
+
+Branch on evidence: a sound negative finding can end the branch successfully. Fan out only when inputs, resources and effects allow the work to proceed independently; at the join, check the combined promise, not just its parts. Recurse on a smaller, decidable question with a stopping condition and remaining budget. Once the inputs for the next step are known, choose among the modes available then. One bounded delivery can use several reviewers. Appoint a coordinator when someone must own dependencies, competing resources or the combined result across assignments. A temporary sequence needs neither a new directory nor a coordinator; author a reusable entry when it adds a distinct promise. See [worked compositions](references/composition.md).
 
 ## Continue an assignment; separate an independent decision
 
