@@ -18,7 +18,7 @@ the completed work it produces.
 Use the accepted spec for the outcome and invariants of a change that goes through the gates. In your
 working notes, keep the next uncertainty, the identities of inputs, the checks, the costs you left
 out, and the evidence that would justify stopping. During discovery, probe the baseline or a
-disposable copy; start edits to the deliverable only after the [spec gate](../../delivery/references/spec-workflow.md) is
+disposable copy; start edits to the deliverable only on an authorized change assignment, after the [spec gate](../../delivery/references/spec-workflow.md) is
 passed. Record only what you need to resume the work or make the next decision.
 
 Decide how you will verify results before you increase the scale of execution. Run a known baseline
@@ -43,7 +43,7 @@ estimate the whole-task benefit you could attain before you spend effort on one 
 examine the costs of scale, ownership and representation. Update the queue after every material
 result: a stage that was secondary before can become the next limit.
 
-Prefer the cheapest action that tells the options apart. The [performance guide](../../performance-optimization/references/performance-mechanisms.md) covers candidate
+Prefer the cheapest action that tells the options apart. As further reading, the [performance guide](../../performance-optimization/references/performance-mechanisms.md) covers candidate
 mechanisms; do not try each one in turn without a reason. When local attempts stall, reconsider the
 representation or the limits of your evidence instead of making near-identical tweaks. The user does
 not have to tell you which cause to investigate next.
@@ -55,8 +55,8 @@ For each selected question:
    accepted baseline.
 2. Prototype the minimum change and check it against an independent calculation or public contract.
    Include the relevant unfavorable cases and failures. Keep rejected results as information.
-3. Challenge substantive results with independent checks and follow the
-   [blind review gate](../../delivery/references/review-coordination.md) for complex or consequential work. Agreement alone does not prove
+3. Challenge substantive results with independent checks and, when independent review is due, bind the
+   [coordination procedure](../../delivery/references/review-coordination.md) for complex or consequential work. Agreement alone does not prove
    that the result is correct.
 4. Integrate only the scope that the evidence supports, confirm that what you integrate is the same
    version you evaluated, and remeasure the actual outcome. A microbenchmark winner is still only a
@@ -105,4 +105,4 @@ Running out of ideas for one technique does not mean the problem is exhausted. C
 existence of another idea does not justify unlimited speculative work. Call this a practical stopping
 point, not a proven global optimum.
 
-For a transfer, [checkpoint the assignment](../../orchestration/references/checkpoint.md). For a change, [verify the actual deliverable](../../delivery/references/iterative-delivery.md).
+For a transfer, [checkpoint the assignment](../../orchestration/references/checkpoint.md). On a separate change assignment, [verify the actual deliverable](../../delivery/references/iterative-delivery.md).

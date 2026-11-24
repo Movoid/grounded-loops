@@ -34,6 +34,8 @@ agents would write the same source files, or if timing-sensitive jobs would comp
 a time. Parallel delegation should shorten the critical path rather than multiply reviews that ask
 the same question.
 
+When you own a delegated assignment, count its consecutive independent failed attempts, even if none reached final review. At three, or earlier on a verified shared cause, reassess its premise, division of work and dependencies before redispatch. Count one attempt once; success on that assignment resets the sequence, success elsewhere does not. A valid negative result is a completed assignment. This is distinct from [reassessing a repeatedly rejected implementation](#when-the-same-module-keeps-failing).
+
 On return, inspect the artifact against the contract (the accepted specification plus the constraints
 that bind the work). If a failure shows that the task instructions or the test data were missing
 something, fix that; if it shows a limit of the model's capability, reduce the assignment, take the
@@ -100,10 +102,10 @@ no blockers that matter and are supported by evidence remain.
 
 ## When the same module keeps failing
 
-If the same module or behavior fails three reviews in a row, each in a fresh context, the agent
+If the same module or behavior fails three consecutive independent whole-candidate reviews, each in a fresh context, the agent
 coordinating the work and the agent implementing it must stop before the next fix and reassess
 whether the design path is wrong. Act earlier when the shared cause is already clear. Count separate
-reviews of that behavior; three assertions of the same problem, repeated messages, or failures in
+reviews of that behavior; a pass covering it resets its sequence, a success elsewhere does not. In particular, three assertions of the same problem, repeated messages, or failures in
 unrelated areas do not count. This is a signal to stop, not a quota of reviews to run. Stop adding
 fixes for individual cases. Read the verified findings from the different rounds side by side,
 including what each earlier repair failed to explain. Trace them along one path that a user can

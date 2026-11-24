@@ -4,7 +4,7 @@ Before you revise a skill, name the decision another reader needs to make. State
 decision, what evidence changes the answer, and what the reader does in each case. Keep a technical
 detail if removing it would change the answer; explain why it matters. Keep the incident, its actors
 and its outcome in the evidence record. If readers still need that history to understand the rule,
-renaming the actors or inventing a different incident does not fix it. Rewrite the rule itself.
+renaming the actors or inventing a different incident does not fix it. Rewrite the rule itself. If two choices are still easy to confuse, introduce one short example explicitly and give only the detail that changes the choice.
 
 Look for that decision in the skill's entry, linked references and relevant neighboring skills.
 Search for the project's terms and their synonyms. Read the matching passages in context. If an existing rule

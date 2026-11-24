@@ -35,7 +35,9 @@ you nothing about whether the change is worth making. Return your verdict; leave
   a dependency already provides. What works today? Can the existing mechanism meet the goal unchanged,
   or through a smaller extension? Cite the gap, or identify the requirement that assumes a gap without
   evidence. Review any design passage that binds the implementation together with the behavioral spec:
-  who gains a responsibility, who keeps it, and what does the proposal exclude?
+  who gains a responsibility, who keeps it, and what does the proposal exclude? If a changed failure
+  can follow prior effects, what state reaches the owner who chooses whether to retry or recover?
+  Does the plan distinguish the valid next actions?
 - **Report a better option even if the proposal works.** Compare it with the strongest realistic
   alternative that your investigation turns up. If the proposal moves a responsibility, check what
   its current owner already provides and what would improve if the responsibility moved. Compare the
@@ -53,7 +55,8 @@ you nothing about whether the change is worth making. Return your verdict; leave
   revealing boundary. Could an observer distinguish the proposed behavior, a regression and
   preserved behavior without knowing the implementation? Flag a mandated algorithm, package list or
   test matrix only when it fixes an incidental detail rather than a real constraint. A possible future
-  use alone is no blocker.
+  use alone is no blocker. For a required measurement, who decides what to report, what needs
+  investigation or what must pass? Resolve its role before freeze, not after seeing the value.
 
 Return **pass / revise / insufficient evidence** on the exact draft and baseline, with reasons. For a
 finding that matters, give the evidence, who is affected, the recommended way to handle it, and why.

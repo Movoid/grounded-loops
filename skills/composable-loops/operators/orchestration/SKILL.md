@@ -15,9 +15,11 @@ outcome:
   out: Combined result and assurance tied to actual inputs and target; or scoped checkpoint or evidenced conflict
   needs:
     required:
+      - {when: Creating a checkpoint or resuming or transferring checkpointed work, use: file:references/checkpoint.md}
       - {when: Dispatching a chosen child, use: 'loop:$child'}
       - {when: Joining changes, use: 'loop:integration-review#combination'}
       - {when: Owning a change that requires whole-change review, use: file:../delivery/references/review-coordination.md}
+      - {when: Freezing or amending the binding plan for that change, use: file:../delivery/references/spec-workflow.md}
       - {when: A whole-plan gate is due, use: 'loop:spec-review#plan'}
       - {when: A whole-candidate gate is due, use: 'loop:implementation-review#change'}
       - {when: The common read-only review policy applies to the combined finding and it lacks a matching independent pass, use: 'loop:implementation-review#finding'}
@@ -27,7 +29,7 @@ outcome:
 
 ## Procedure
 
-Bind `$child` only once the next verifiable subproblem is known. For interruption or transfer, use [checkpoint and reconcile](references/checkpoint.md). On resume, subtract still-held reservations from the available budget before dispatch. If a reservation's status would change the decision, resolve it or checkpoint rather than assuming it was released.
+Bind `$child` only once the next verifiable subproblem is known. For interruption or transfer, use [checkpoint and reconcile](references/checkpoint.md). A reservation is capacity still held by another job, not permission to use it. On resume, subtract still-held reservations from the available budget before dispatch. If a reservation's status would change the decision, resolve it or checkpoint rather than assuming it was released.
 
 **Return:** the combined result that meets the assigned promise, with component identities, evidence at the combined boundary, review scope and outstanding limits. An authorized publication is a separate effect; identify the actual resulting target if it occurred. Keep experiments and trial integrations isolated. Do not issue competing writes to a shared target.
 
@@ -48,9 +50,9 @@ Bind `$child` only once the next verifiable subproblem is known. For interruptio
 
 Stop splitting as soon as an authorized worker can perform and check a bounded action. A selected child can deliver a change, investigate a question, or recursively coordinate a narrower assignment; never recurse on the same unresolved problem with no new information or budget. Decide the next fragment from the returned evidence, not a predetermined list of stages. A completed worker does not certify its siblings' interaction.
 
-Track whole-candidate findings by module or behavior, across assignments and owners. Three successive fresh implementation reviews rejecting the same module or behavior, or an earlier verified common cause, require the coordinator and implementer to reassess the approach before another local repair. This is separate from the per-assignment retry rule below.
+Track whole-candidate findings by module or behavior, across assignments and owners. Apply [the whole-change direction rule](../delivery/references/review-coordination.md#when-the-same-module-keeps-failing) before another local repair: three consecutive fresh whole reviews rejecting the same module or behavior, or an earlier verified common cause, require reassessment. A success unrelated to that behavior does not interrupt the sequence. This is separate from the per-assignment retry rule below.
 
-- **Local defect:** send the violated term and reproduction to its owner. Count distinct successive independently failed attempts at *that assignment*, even if none reached a reviewer. At three, or earlier on verified common cause, the parent must stop before redispatch: compare the failures, test the assignment's premise, scope, ownership and dependency edges. Record why to keep the division with a different implementation, change it and invalidate affected work, or escalate. A rejection, notification and timeout about one attempt do not make three failures. A sound negative finding counts as a result, not a failed attempt.
+- **Local defect:** send the violated term and reproduction to its owner. Count distinct successive independently failed attempts at *that assignment*, even if none reached a reviewer; only success on that assignment resets the sequence. At three, or earlier on verified common cause, the parent must stop before redispatch: compare the failures, test the assignment's premise, scope, ownership and dependency edges. Record why to keep the division with a different implementation, change it and invalidate affected work, or escalate. A rejection, notification and timeout about one attempt do not make three failures. A sound negative finding counts as a result, not a failed attempt.
 - **Premise conflict:** inspect the counterexample. If the parent owns the premise, update the plan, notify actual consumers, cancel or supersede affected work, and recheck their results. If required constraints conflict, return the bounded conflict to the caller. An inconclusive result or lost worker proves neither. Account for resources and cleanup even when a result is obsolete.
 - **Shared target:** one authorized owner serializes writes. Immediately before applying an accepted combination, check that target, inputs and relevant invariants still match the review. If the target moved, rebuild and verify the affected combination on the actual target and obtain an applicable independent integration verdict. When there is no authority to publish, return the candidate and evidence instead.
 

@@ -2,9 +2,7 @@
 
 Read this when you optimize a measured cost. Use the mechanisms relevant to that cost, not a fixed
 checklist of optimizations. Start with the actual pipeline, the required outputs and the supported
-environments. Read [Experiments](../../investigation/references/experiments.md) for fair comparisons and
-[Extended investigation](../../investigation/references/extended-investigation.md) for autonomous selection, repeated reassessment and
-stopping.
+environments. A performance comparison requires the [experiment method](../../investigation/references/experiments.md). For an investigation spanning multiple decisions, also bind [extended investigation](../../investigation/references/extended-investigation.md) for reassessment and stopping. Looking up a mechanism alone activates neither branch.
 
 ## Find removable work before tuning instructions
 

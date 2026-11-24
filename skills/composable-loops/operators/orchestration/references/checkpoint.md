@@ -4,7 +4,7 @@ Keep useful inputs, independent checks, source identities and a reproduction ent
 Keep a compact state from which you can resume: the best version, which version of each source and
 input you used, the entry points that reproduce the evidence, the decision, unresolved risks, pending
 jobs and the next action.
-Asset contracts, canonical inputs and scoped cleanup are described in
+For further reading on asset contracts, canonical inputs and scoped cleanup, see
 [Architecture and scale](../../delivery/references/architecture-and-scale.md); link to them instead of copying their contents.
 
 When you resume, check completed and pending work against the artifacts. Do not restart completed

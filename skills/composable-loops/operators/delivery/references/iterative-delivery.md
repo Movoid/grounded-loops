@@ -18,4 +18,4 @@ setup, budget accounting or scheduling. Respect checks that the user owns and ru
 Accept a bounded task when its outcome and material risks are verified, including the blind review
 gate when that gate applies. Before handing off the result of an iterative blind review of code,
 have a [fresh reviewer assess the complete change](review-coordination.md#check-the-findings-and-decide-whether-the-work-passes).
-For open investigation, use the [practical stopping criteria](../../investigation/references/extended-investigation.md#continue-or-stop).
+For a separate open investigation, use its [practical stopping criteria](../../investigation/references/extended-investigation.md#continue-or-stop).

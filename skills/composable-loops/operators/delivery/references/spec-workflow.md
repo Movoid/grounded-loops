@@ -8,6 +8,8 @@ If the spec needs a small change, review the proposed wording against the existi
 
 Explain the difference between today's behavior and success on a supported path, whether a person or the system starts it. Trace the baseline entry point to the component
 that owns the behavior. From that component, look back for other affected callers. Name what those mechanisms already provide and which gap remains.
+If a supported failure can follow earlier effects, trace past the first error return to the owner who chooses recovery. What state does that owner see? Which actions remain valid, and which would repeat, lose or expose prior work? Follow different recovery policies separately.
+
 Keep the user's outcome and hard constraints separate from assumptions and from suggested mechanisms.
 A reading of the source, or a small throwaway experiment, can settle an assumption before review; keep
 such experiments out of the deliverable. Do not start a production patch or prescribe an internal test
@@ -25,6 +27,8 @@ freezing. If a decision that binds the implementation is in a design document, i
 the same review; avoid duplicating it. Leave interchangeable mechanisms and task sequencing to design
 and planning. Ask about ambiguities that matter after checking the available evidence. Label a minor
 assumption rather than blocking on it.
+
+Before submitting even a plan-only proposal, give each required performance or quality measurement a role and a decision owner. Is the result reported, does it trigger investigation, or must it satisfy an acceptance bound? Settle any binding criterion before seeing the result. Reporting alone needs no invented threshold.
 
 ## Freeze the accepted behavior, not the algorithm
 
@@ -49,13 +53,14 @@ a reason to ship a workaround.
 
 ## Use OpenSpec optionally, when the project already uses it
 
-When the project uses OpenSpec, use the matching installed skill for the decision at hand. Read its
+Choose an OpenSpec operation from the requested decision, the artifacts already present and the authority granted. A complete existing draft can go directly to review; its presence neither requests implementation nor authorizes archiving. Use the matching installed skill for the operation selected. Read its
 current instructions and follow the project's schema, the dependencies between artifacts, and the
 limits on what you may do without asking:
 
 - **Investigate:** use `openspec-explore` to trace behavior you are unsure about or to clarify a
   boundary.
-- **Plan:** use `openspec-new-change` and `openspec-continue-change` for staged authoring. Stop when
+- **Plan:** start a new change with `openspec-new-change`; use `openspec-continue-change` when the
+  request is to complete missing artifacts in an existing change. Stop when
   the behavioral spec and the design decisions that bind it are ready for independent review. Drafting
   the whole change with `openspec-propose` does not count as accepting the spec.
 - **Build or amend:** use `openspec-apply-change` for authorized implementation after the spec has

@@ -2,8 +2,7 @@
 
 Read this when you make or evaluate a performance or quality claim. Use only the parts that are
 relevant to the claim. Runtime speed, model correctness and final user benefit need different
-evidence. For complex work, or work with significant consequences, apply the
-[blind review gate](../../delivery/references/review-coordination.md) to the final analysis even when no code changes.
+evidence. For complex work, or work with significant consequences, bind the independent finding reviewer and the [coordination procedure](../../delivery/references/review-coordination.md) for final analysis, even when no code changes.
 
 ## Declare the comparison before seeing its result
 
@@ -68,7 +67,7 @@ failure with an arbitrary finite score merely to make averages possible.
   decisions, separate the cost charged to each logical episode from the actual timed executions and
   the independent samples. Separate first construction, loading, mandatory validation and
   incremental refresh; declare the reuse lifetime before you treat initialization as a one-time
-  cost. See [Architecture and scale](../../delivery/references/architecture-and-scale.md) for checks of representation and
+  cost. For further reading, see [Architecture and scale](../../delivery/references/architecture-and-scale.md) for checks of representation and
   access patterns. Reuse is allowed when the contract allows it and the content is checked. Report
   changed-input, cold and steady-state costs as applicable, including validation and retained
   memory; choose the headline number that matches the user's objective instead of always preferring

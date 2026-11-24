@@ -16,15 +16,17 @@ finding:
       - {when: "The conclusion is consequential or the evidence criterion or selected method requires independent review (including complex experimental comparisons and complex extended investigations)", use: 'loop:implementation-review#finding'}
       - {when: Investigation spans multiple decisions or checkpoints, use: file:references/extended-investigation.md}
       - {when: A specific technical method is selected, use: 'file:$method'}
+      - {when: An active method requires another reading for this step, use: 'file:$reading'}
+      - {when: Transferring the investigation, use: file:../orchestration/references/checkpoint.md}
   effects: Authorized observations and disposable experiments only
   then: Return when evidence suffices and required independent review passes; else narrow the claim or checkpoint. No implementation.
 ```
 
 ## Procedure
 
-Bind `$method` to the selected technical guide below, relative to this entry. No advance spec is required. Do not transmit prior verdicts or advocacy.
+For a routine observation no method file is required. When selecting a method, bind `$method` to its guide. Bind `$reading` separately for each indispensable follow-on on the active branch; use the path relative to the guide that names it, or supply that same reading explicitly. Include each in the packet. Additional pointers are not preconditions. No advance spec is required. Do not transmit prior verdicts or advocacy.
 
-1. Trace the supported path. Separate *could this happen here?* from *what follows if it does?* Choose an informative comparison against the baseline. Follow the relevant [experiment](references/experiments.md), [inference](references/inference.md), [performance](../performance-optimization/references/performance-mechanisms.md), [architecture](../delivery/references/architecture-and-scale.md) or [async ownership](../delivery/references/async-ownership.md) method; include the selected resource and needed references in the packet. Stop using a method that no longer adds evidence.
+1. Trace the supported path. Separate *could this happen here?* from *what follows if it does?* Choose an informative comparison against the baseline. Optional method choices include [experiment](references/experiments.md), [inference](references/inference.md), [performance](../performance-optimization/references/performance-mechanisms.md), [architecture](../delivery/references/architecture-and-scale.md) or [async ownership](../delivery/references/async-ownership.md). A missing selected reading blocks the step that relies on it.
 2. After each observation record what changed and whether the original decision can now be made. A hypothesis ruled out on the declared workload is a successful finding. If the comparison cannot distinguish the explanations, narrow the claim or name the missing measurement. Evidence of a false premise or conflicting constraints is returned with its scope, not silently repaired. When only an unauthorized action or exhausted resource could advance the question, leave a checkpoint with the baseline, evidence so far, missing input and owner.
 3. Return a finding with exact inputs, method, results, uncertainty and the decision they support. When the review condition in the signature applies, bind the independent reviewer before relying on that route. Return the complete conclusion as accepted only after it passes against the underlying observations. Correct confirmed errors and seek a fresh review; if the reviewer or evidence is missing, report the blocked assurance. Do not implement as a side effect. The caller can commission Delivery when the evidence warrants an authorized change. For work across rounds, use [extended investigation](references/extended-investigation.md); for transfer use the [checkpoint guide](../orchestration/references/checkpoint.md).
 

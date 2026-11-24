@@ -15,6 +15,7 @@ provide:
   needs:
     required:
       - {when: Authoring a directory, use: file:entry-outline.md}
+      - {when: Revising an existing reusable decision rule, use: file:references/reusable-guidance.md}
       - {when: Binding an existing component for reuse or composition, use: 'loop:$component'}
   effects: Inspect available interfaces; write only authorized draft or portable output; no registration
   then: Prefer existing equivalent promises; for a new entry stop after independent cold binding and checked outcomes or return the concrete blocker.

@@ -30,7 +30,7 @@ Group code paths that share a decision. For each distinct path, write down its e
 existing owner or helper, and one observable outcome you expect. Add an interaction case when two
 supported consumers can interact, whether their calls overlap or run in sequence. Specify what each
 caller must observe and which decisions each caller owns. If they share state, identify when it is
-valid for each caller. For reusable results, state when the operation can be tried again. See the
+valid for each caller. For reusable results, state when the operation can be tried again. For further reading, see the
 [recovery check](async-ownership.md#treat-replacement-and-bookkeeping-as-a-transaction).
 
 Make a rule that must survive future changes easy to find. Prefer a descriptive symbol name at the
