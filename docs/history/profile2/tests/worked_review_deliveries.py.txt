@@ -1,0 +1,61 @@
+"""Issue new synthetic deliveries of the frozen, terminal-file review examples."""
+import hashlib
+import json
+
+import yaml
+
+
+# The same call has two alternative worked returns. Each issue selects exact bytes.
+DECISIONS = {
+    'pass': ('pass-call.yaml', 'pass-return.yaml'),
+    'adverse': ('adjudicate-call.yaml', 'adjudicate-return.yaml'),
+    'gap': ('adjudicate-call.yaml', 'gap-return.yaml'),
+}
+INVENTORY_PINS = {
+    'pass-call.yaml': 'ac63e0e8b81b940053e429c286c15a0be5742956ec1fb8710ab03587a79b1a2e',
+    'adjudicate-call.yaml': '1d31c41c5ba545c9886b4f66234ea0f41642c5344fb989f7d2c73ab689bf1520',
+}
+
+
+def retained_worked_deliveries(packet, *decisions):
+    """Make one fixture in a new directory of a disposable packet, returning its history ref."""
+    area = packet / 'synthetic-deliveries'
+    area.mkdir()
+
+    def ref(path):
+        return dict(path=path.relative_to(packet).as_posix(), sha256=hashlib.sha256(path.read_bytes()).hexdigest())
+
+    def write(path, data):
+        with path.open('x', encoding='utf-8', newline='\n') as output:
+            output.write(json.dumps(data, sort_keys=True, indent=2) + '\n')
+        return ref(path)
+
+    rows = []
+    for decision in decisions:
+        call, receipt = DECISIONS[decision]
+        cold = area / decision
+        cold.mkdir()
+        members = {}
+        for name in (call, 'goal.txt', 'base.txt', 'proposal.txt', 'observations.txt'):
+            data = (packet / name).read_bytes()
+            (cold / name).write_bytes(data)
+            members[name] = hashlib.sha256(data).hexdigest()
+        inventory = write(area / (decision + '-inventory.json'), dict(members=members))
+        pin = INVENTORY_PINS[call]
+        if inventory['sha256'] != pin:
+            raise ValueError('worked delivery differs from issuer pin for ' + call)
+        rows.append(dict(call=ref(packet / call), receipt=ref(packet / receipt),
+                         inventory=inventory, expected_sha256=pin,
+                         root=cold.relative_to(packet).as_posix(), call_member=call))
+
+    # Only delivery bindings merge into the worklist of the selected history.
+    base = yaml.safe_load((packet / 'owner-history-pass.yaml').read_text())
+    history = {key: base[key] for key in ('profile', 'kind', 'scope', 'current_required', 'current_targets')}
+    source = write(area / 'issue.json', dict(simulation=True, purpose='New physical copies of hypothetical review inputs',
+                                            decisions=list(decisions)))
+    history.update(simulation=True, issued=[], received=[], expected_assignments=[],
+                   received_execution_observations=[], coverage_observations=[],
+                   known_observational_gaps=[], gap_resolutions=[], original_deliveries=rows,
+                   accounting=dict(source=source, owner='worked fixture issuer', as_of='this synthetic issue',
+                                   coverage='complete_for_this_handoff'))
+    return write(area / 'history.json', history)

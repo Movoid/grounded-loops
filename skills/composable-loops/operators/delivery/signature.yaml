@@ -1,0 +1,401 @@
+catalog: loop-state/unified-draft-2
+kind: signature
+operator: delivery
+core:
+  workspace: null
+  fullcommit: null
+  member: skills/composable-loops/SKILL.md
+  receivingrole: attachment
+semantics:
+  workspace: null
+  fullcommit: null
+  member: skills/composable-loops/operators/delivery/semantics.md
+  receivingrole: attachment
+modes:
+- name: reviewed-plan
+  args:
+  - name: goal
+    required: true
+    carrier: file
+    type:
+      kind: file-ref
+      primitive: null
+      ref: null
+      definition: null
+  - name: baseline
+    required: true
+    carrier: file
+    type:
+      kind: file-ref
+      primitive: null
+      ref: null
+      definition: null
+  - name: accepted_plan
+    required: false
+    carrier: file
+    type:
+      kind: file-ref
+      primitive: null
+      ref: null
+      definition: null
+  - name: source_evidence
+    required: false
+    carrier: file
+    type:
+      kind: file-ref
+      primitive: null
+      ref: null
+      definition: null
+  - name: context
+    required: false
+    carrier: file
+    type:
+      kind: file-ref
+      primitive: null
+      ref: null
+      definition: null
+  variants:
+  - ReviewedPlan
+  exports:
+  - name: plan_file
+    variants:
+    - ReviewedPlan
+    pointer: /value/plan_manifest
+    carrier: file
+    type:
+      kind: file-ref
+      primitive: null
+      ref: null
+      definition: null
+  - name: value
+    variants:
+    - ReviewedPlan
+    pointer: /value
+    carrier: value
+    type:
+      kind: primitive
+      primitive: json
+      ref: null
+      definition: null
+  conditions:
+  - name: loop-spec-review-plan
+    materials:
+    - goal
+    - baseline
+    - context
+    semantics:
+      workspace: null
+      fullcommit: null
+      member: skills/composable-loops/operators/delivery/semantics.md
+      receivingrole: attachment
+  - name: skill-stage
+    materials:
+    - goal
+    - baseline
+    - context
+    semantics:
+      workspace: null
+      fullcommit: null
+      member: skills/composable-loops/operators/delivery/semantics.md
+      receivingrole: attachment
+  - name: loop-investigation-finding
+    materials:
+    - goal
+    - baseline
+    - context
+    semantics:
+      workspace: null
+      fullcommit: null
+      member: skills/composable-loops/operators/delivery/semantics.md
+      receivingrole: attachment
+  dependencies:
+  - id: file-references-spec-workflow.md
+    strength: required
+    use:
+      kind: file
+      name: null
+      mode: null
+      slot: null
+      ref:
+        workspace: null
+        fullcommit: null
+        member: skills/composable-loops/operators/delivery/references/spec-workflow.md
+        receivingrole: attachment
+    activation: null
+  - id: file-references-review-coordination.md
+    strength: required
+    use:
+      kind: file
+      name: null
+      mode: null
+      slot: null
+      ref:
+        workspace: null
+        fullcommit: null
+        member: skills/composable-loops/operators/delivery/references/review-coordination.md
+        receivingrole: attachment
+    activation: null
+  - id: loop-spec-review-plan
+    strength: required
+    use:
+      kind: loop
+      name: spec-review
+      mode: plan
+      slot: null
+      ref: null
+    activation: loop-spec-review-plan
+  - id: skill-stage
+    strength: required
+    use:
+      kind: skill
+      name: null
+      mode: null
+      slot: stage
+      ref: null
+    activation: skill-stage
+  - id: loop-investigation-finding
+    strength: required
+    use:
+      kind: loop
+      name: investigation
+      mode: finding
+      slot: null
+      ref: null
+    activation: loop-investigation-finding
+  procedure:
+    workspace: null
+    fullcommit: null
+    member: skills/composable-loops/operators/delivery/procedures/run.md
+    receivingrole: attachment
+- name: reviewed-change
+  args:
+  - name: goal
+    required: true
+    carrier: file
+    type:
+      kind: file-ref
+      primitive: null
+      ref: null
+      definition: null
+  - name: baseline
+    required: true
+    carrier: file
+    type:
+      kind: file-ref
+      primitive: null
+      ref: null
+      definition: null
+  - name: accepted_plan
+    required: false
+    carrier: file
+    type:
+      kind: file-ref
+      primitive: null
+      ref: null
+      definition: null
+  - name: source_evidence
+    required: false
+    carrier: file
+    type:
+      kind: file-ref
+      primitive: null
+      ref: null
+      definition: null
+  - name: context
+    required: false
+    carrier: file
+    type:
+      kind: file-ref
+      primitive: null
+      ref: null
+      definition: null
+  variants:
+  - ReviewedChange
+  - ReviewedPlan
+  exports:
+  - name: plan_file
+    variants:
+    - ReviewedPlan
+    pointer: /value/plan_manifest
+    carrier: file
+    type:
+      kind: file-ref
+      primitive: null
+      ref: null
+      definition: null
+  - name: candidate_file
+    variants:
+    - ReviewedChange
+    pointer: /value/candidate_manifest
+    carrier: file
+    type:
+      kind: file-ref
+      primitive: null
+      ref: null
+      definition: null
+  - name: value
+    variants:
+    - ReviewedChange
+    - ReviewedPlan
+    pointer: /value
+    carrier: value
+    type:
+      kind: primitive
+      primitive: json
+      ref: null
+      definition: null
+  conditions:
+  - name: loop-spec-review-plan
+    materials:
+    - goal
+    - baseline
+    - context
+    semantics:
+      workspace: null
+      fullcommit: null
+      member: skills/composable-loops/operators/delivery/semantics.md
+      receivingrole: attachment
+  - name: skill-stage
+    materials:
+    - goal
+    - baseline
+    - context
+    semantics:
+      workspace: null
+      fullcommit: null
+      member: skills/composable-loops/operators/delivery/semantics.md
+      receivingrole: attachment
+  - name: loop-investigation-finding
+    materials:
+    - goal
+    - baseline
+    - context
+    semantics:
+      workspace: null
+      fullcommit: null
+      member: skills/composable-loops/operators/delivery/semantics.md
+      receivingrole: attachment
+  - name: file-references-check-the-change-md
+    materials:
+    - goal
+    - baseline
+    - context
+    semantics:
+      workspace: null
+      fullcommit: null
+      member: skills/composable-loops/operators/delivery/semantics.md
+      receivingrole: attachment
+  - name: file-references-iterative-delivery-md
+    materials:
+    - goal
+    - baseline
+    - context
+    semantics:
+      workspace: null
+      fullcommit: null
+      member: skills/composable-loops/operators/delivery/semantics.md
+      receivingrole: attachment
+  - name: loop-implementation-review-change
+    materials:
+    - goal
+    - baseline
+    - context
+    semantics:
+      workspace: null
+      fullcommit: null
+      member: skills/composable-loops/operators/delivery/semantics.md
+      receivingrole: attachment
+  dependencies:
+  - id: file-references-spec-workflow.md
+    strength: required
+    use:
+      kind: file
+      name: null
+      mode: null
+      slot: null
+      ref:
+        workspace: null
+        fullcommit: null
+        member: skills/composable-loops/operators/delivery/references/spec-workflow.md
+        receivingrole: attachment
+    activation: null
+  - id: file-references-review-coordination.md
+    strength: required
+    use:
+      kind: file
+      name: null
+      mode: null
+      slot: null
+      ref:
+        workspace: null
+        fullcommit: null
+        member: skills/composable-loops/operators/delivery/references/review-coordination.md
+        receivingrole: attachment
+    activation: null
+  - id: loop-spec-review-plan
+    strength: required
+    use:
+      kind: loop
+      name: spec-review
+      mode: plan
+      slot: null
+      ref: null
+    activation: loop-spec-review-plan
+  - id: skill-stage
+    strength: required
+    use:
+      kind: skill
+      name: null
+      mode: null
+      slot: stage
+      ref: null
+    activation: skill-stage
+  - id: loop-investigation-finding
+    strength: required
+    use:
+      kind: loop
+      name: investigation
+      mode: finding
+      slot: null
+      ref: null
+    activation: loop-investigation-finding
+  - id: file-references-check-the-change-md
+    strength: required
+    use:
+      kind: file
+      name: null
+      mode: null
+      slot: null
+      ref:
+        workspace: null
+        fullcommit: null
+        member: skills/composable-loops/operators/delivery/references/check-the-change.md
+        receivingrole: attachment
+    activation: file-references-check-the-change-md
+  - id: file-references-iterative-delivery-md
+    strength: required
+    use:
+      kind: file
+      name: null
+      mode: null
+      slot: null
+      ref:
+        workspace: null
+        fullcommit: null
+        member: skills/composable-loops/operators/delivery/references/iterative-delivery.md
+        receivingrole: attachment
+    activation: file-references-iterative-delivery-md
+  - id: loop-implementation-review-change
+    strength: required
+    use:
+      kind: loop
+      name: implementation-review
+      mode: change
+      slot: null
+      ref: null
+    activation: loop-implementation-review-change
+  procedure:
+    workspace: null
+    fullcommit: null
+    member: skills/composable-loops/operators/delivery/procedures/run.md
+    receivingrole: attachment

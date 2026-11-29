@@ -1,0 +1,110 @@
+"""Re-evaluate the material dependencies of an already selected producer."""
+from hashlib import sha256
+from pathlib import Path
+
+from check_entry import file_reference, yaml_mapping
+from loop_markdown import headings
+from loop_wire import need
+
+
+def reading(packet, install, name, use, concrete, binding, facts):
+    """Resolve the logical reading before validating any transported copy."""
+    locator = concrete.split(':', 1)[1]
+    entry = install.source(name)
+    relative, fragment = file_reference(locator)
+    target = (entry.parent / relative).resolve() if relative else entry.resolve()
+    boundary = entry.parent.resolve() if name.split('#')[0] in install.external else install.root
+    need(target.is_relative_to(boundary), 'reading escapes selected installation: ' + locator)
+
+    # This is a separate direct-owner binding, not evidence inferred from the copy.
+    sources = facts.get('reading_sources', {})
+    need(isinstance(sources, dict), 'invalid owner reading sources')
+    source = None
+    if use in sources:
+        claim = sources[use]
+        need(isinstance(claim, dict) and claim.keys() == {'use', 'file'} and claim['use'] == concrete,
+             'wrong owner reading source for ' + concrete)
+        source = packet.raw(claim['file'])
+    installed = target.is_file()
+    if installed:
+        data = target.read_bytes()
+        need(source is None or source == data, 'owner reading source differs from installation: ' + locator)
+    else:
+        need(not target.exists() and source is not None and 'file' in binding,
+             'missing required file or independently bound reading source: ' + locator)
+        data = source
+    if 'file' in binding:
+        need(packet.raw(binding['file']) == data, 'bound copy differs from named reading: ' + locator)
+    need(not fragment or fragment in headings(data.decode('utf8')), 'missing required section ' + locator)
+    return (target if installed else None), sha256(data).hexdigest()
+
+
+def document(packet, ref):
+    return yaml_mapping(packet.raw(ref).decode(), 'producer dependency facts')
+
+
+def compare_dependencies(packet, install, call, row, members, installed, inputs):
+    observed = []
+    for role in ('issued', 'current'):
+        proof = packet.doc(row['prerequisites_reconfirmed'][role], 'selection')
+        facts_ref = proof.get('dependencies')
+        facts = document(packet, facts_ref) if facts_ref else {'call': row['call']}
+        need(facts['call'] == row['call'], 'wrong producer dependency facts for ' + role)
+        observed.append(dependency_subject(packet, install, call, facts, members, installed, inputs=inputs))
+    need(observed[0] == observed[1], 'inapplicable selection: changed producer dependency activation or binding')
+
+
+def dependency_subject(packet, install, call, facts, members, installed, seen=(), inputs=None):
+    from check_loop import deps
+
+    name = call['mode']
+    need(name not in seen, 'cyclic producer dependency ' + name)
+    mode = install.get(name)
+    entry = install.source(name).resolve()
+    states = deps(packet, install, mode, call, facts, seen, inputs)
+    snapshot = []
+    for row in states:
+        use = row['use']
+        state = row['state']
+        need(state != 'blocked', 'unknown applicability: producer dependency ' + use + ': ' + (row['reason'] or 'missing provider or scoped determination'))
+        if row['strength'] == 'optional' and state != 'inactive':
+            disposition = facts.get('optional_dispositions', {}).get(use)
+            need(disposition == state, 'unknown or changed optional producer dependency ' + use)
+        if state != 'available':
+            snapshot.append((use, state))
+            continue
+        binding = facts.get('bindings', {}).get(use, {})
+        concrete = binding.get('use', use)
+        kind, locator = concrete.split(':', 1)
+        if kind == 'file':
+            target, digest = reading(packet, install, name, use, concrete, binding, facts)
+            if target is not None:
+                witness = members[name]['ref'] if target == entry else installed.get(target)
+                need(witness, 'unknown applicability: missing installed dependency ' + locator)
+                need(packet.subject(witness)[1] == digest, 'inapplicable selection: changed installed dependency ' + locator)
+            subject = ('installed' if target is not None else 'owner-source', digest)
+        elif kind == 'loop':
+            member = members.get(locator, {})
+            child = install.source(locator).resolve()
+            need(member.get('interpretation') == 'installation' and packet.raw(member['ref']) == child.read_bytes(), 'unknown or changed as-issued producer dependency ' + locator)
+            child_files = {}
+            prefix = locator + ':file:'
+            boundary = child.parent if locator.split('#')[0] in install.external else install.root
+            for label, item in members.items():
+                if label.startswith(prefix):
+                    relative = Path(label[len(prefix):]); target = (child.parent / relative).resolve()
+                    need(not relative.is_absolute() and target.is_relative_to(boundary) and target.is_file() and item['interpretation'] == 'artifact' and packet.raw(item['ref']) == target.read_bytes(), 'unknown or changed child dependency ' + label)
+                    child_files[target] = item['ref']
+            need(all(not f.is_symlink() and (not f.is_file() or f == child or f in child_files) for f in child.parent.rglob('*')), 'unknown child installation closure ' + locator)
+            nested = []
+            child_call = None
+            if install.get(locator)['needs']:
+                child_facts = document(packet, binding['child_facts'])
+                child_call = child_facts['call']
+                nested_call = packet.doc(child_call, 'call')
+                nested = dependency_subject(packet, install, nested_call, child_facts, members, child_files, (*seen, name))
+            subject = (member['ref']['sha256'], nested, child_call)
+        else:
+            subject = packet.subject(binding['source'])
+        snapshot.append((use, state, concrete, subject))
+    return snapshot

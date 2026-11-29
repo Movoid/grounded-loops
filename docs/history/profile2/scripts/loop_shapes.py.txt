@@ -1,0 +1,116 @@
+"""Standalone structure of a protocol subject; never grants applicability or eligibility."""
+from check_entry import mapping, text
+from profile2 import policy, require
+
+
+# These are protocol roles, not a registry of business modes. Ref-bearing fields
+# are explicit: a domain mapping that happens to contain path/sha256 is opaque.
+FIELDS = {
+    'public_review_input_set': 'members:refs',
+    'selection': 'route:ref installation_interface:ref selected:map',
+    'output_proof': 'route:ref selection:ref consumer:map source:map',
+    'condition_boundary': 'expected:map owner_role:text owner:text as_of:text coverage:text source:ref observed:listref',
+    'condition_observation': 'key:map owner:text as_of:text decision:decision evidence:ref',
+    'gate': 'id:text mode:mode scope:text rule:text require_verdict:text required_inputs:refs eligibility_minimum:ref observed:listmap pending:list gaps:list',
+    'gate_policy': 'gate_minimum:map',
+    'gate_history': 'scope:text current_required:refs current_targets:ref accounting:map issued:listref received:listref expected_assignments:listref received_execution_observations:listref coverage_observations:listref known_observational_gaps:list gap_resolutions:list',
+    'gate_targets': 'gate:text scope:text mode:mode subject:refs policy:ref actual_producers:list enclosing_executor:present producers_coverage:text view_policy:map source:source',
+    'review_assignment': 'call:ref role:text executor_ref:text context_ref:text new_context_for_decision:bool expected_view:ref actual_producers:list enclosing_executor:present subject:map source:source',
+    'review_execution': 'call:ref role:text executor_ref:text context_ref:text receipt:ref report:ref actual_view:ref exposure:map source:source',
+    'review_coverage': 'call:ref receipt:ref executed_context:text subject_scope:text expected_contexts:list root_context:text tree:listmap coverage_owner:text coverage_basis:ref unresolved:list',
+    'role_occurrences': 'occurrences:listmap',
+    'role_observation': 'key:map executor_ref:text context_ref:text role_binding:text inputs:listref product:ref',
+    'role_owner': 'scope:map interface:ref source_observations:listref',
+    'grant': 'grant_id:text issuer:text operation:text target:text decision:text',
+    'resource_observation': 'owner:text writer:text target:text role:text',
+    'effect_boundary': 'issuer:text current_subject:map writer:text actual_mapping:ref as_of:text prior_effects:list next_bounded_effect:effect source:source',
+    'authority_update': 'issuer:text subject:map decision:text source:source',
+}
+
+
+def fields(p, record, label, spec):
+    import re
+    mapping(record, label)
+    for item in spec.split():
+        name, shape = item.split(':'); where = label + '.' + name
+        require(name in record, 'missing '+where)
+        v = record[name]
+        if shape == 'map': mapping(v, where)
+        elif shape == 'ref': p.raw(v)
+        elif shape == 'refs': p.args_subject(mapping(v, where))
+        elif shape.startswith('list'):
+            require(isinstance(v,list), 'expected list: '+where)
+            if shape == 'listmap':
+                for row in v: mapping(row, where)
+            if shape == 'listref':
+                for r in v: p.raw(r)
+        elif shape == 'source':
+            if isinstance(v,dict): p.raw(v)
+            else: require(text(v), 'missing source: '+where)
+        elif shape == 'text': require(text(v),'expected text: '+where)
+        elif shape == 'mode': require(text(v) and re.fullmatch(r'[\w-]+#[\w-]+',v),'invalid mode: '+where)
+        elif shape == 'bool': require(type(v) is bool,'expected boolean: '+where)
+        elif shape == 'decision': require(type(v) is bool or v=='unknown','invalid determination: '+where)
+        elif shape == 'effect': require(type(v) is int or text(v),'invalid effect: '+where)
+        else: require(shape == 'present','unknown field rule: '+shape)
+
+
+def checked_subject(p, d, kind):
+    from loop_wire import call, ident, receipt_shape, result_shape
+    if kind == 'result': return result_shape(d)
+    if kind == 'return': return receipt_shape(p,d)
+    if kind == 'call': return call(p,d)
+    if kind == 'route':
+        from loop_route import steps
+        byid,_ = steps(d)
+        fields(p,d,kind,'mode:mode')
+        for key,step in byid.items():
+            fields(p,step['action'],key,'mode:mode args:map')
+            for arg,v in step['action']['args'].items():
+                require(isinstance(v,dict) and len(v)==1, 'invalid argument source: '+arg)
+                role, val = next(iter(v.items()))
+                if role=='file': p.raw(val)
+                elif role in ('parent_arg','slot'): require(text(val),'invalid source: '+arg)
+                else: require(role=='output' and isinstance(val,list) and len(val)==2 and all(text(x) for x in val),'invalid source: '+arg)
+        return
+    require(kind in FIELDS, 'unsupported subject kind: '+kind)
+    fields(p,d,kind,FIELDS[kind])
+    if kind == 'selection':
+        for key,row in d['selected'].items(): fields(p,row,key,'call:ref receipt:ref')
+    elif kind == 'output_proof':
+        fields(p,d['consumer'],'consumer','step:text argument:text')
+        fields(p,d['source'],'source','step:text export_name:text call:ref receipt:ref')
+    elif kind in ('condition_observation','condition_boundary'):
+        key = d['key'] if kind == 'condition_observation' else d['expected']
+        fields(p,key,'condition key','declaration:ref condition:text use:map identity:map subjects:refs')
+        if 'material_sources' in key:
+            proofs = mapping(key['material_sources'], 'condition material sources')
+            require(proofs.keys() <= key['subjects'].keys(), 'unexpected condition material role')
+            for proof in proofs.values():
+                p.typed(proof, 'output_proof')
+    elif kind == 'gate':
+        positive={'one_independent_review':'Pass','one_independent_combination':'Suitable'}
+        require(d['require_verdict']==positive.get(d['rule']),'unsupported or inconsistent gate rule')
+    elif kind == 'gate_policy': policy(d['gate_minimum'])
+    elif kind == 'gate_history':
+        fields(p,d['accounting'],'accounting','source:ref owner:text as_of:text coverage:text')
+        for group, spec in [('original_subjects', 'call:ref gate:ref'),
+                            ('original_deliveries', 'call:ref receipt:ref inventory:ref expected_sha256:text root:text call_member:text')]:
+            if group in d:
+                fields(p,d,kind,group+':listmap')
+                for row in d[group]: fields(p,row,group,spec)
+    elif kind in ('review_assignment','review_execution'):
+        ident(d)
+        if 'origin' in d: fields(p,d['origin'],'origin','parent:text revision:text step:text')
+        if kind=='review_assignment': fields(p,d['subject'],'subject','scope:text args:refs')
+    elif kind in ('role_observation','role_occurrences'):
+        for row in [d] if kind=='role_observation' else d['occurrences']:
+            fields(p,row,'occurrence','key:map executor_ref:text context_ref:text role_binding:text inputs:listref product:ref')
+            fields(p,row['key'],'occurrence.key','host_call:ref mode:mode id:text invocation:text slot:text role:text occurrence:text')
+            if kind=='role_occurrences': fields(p,row,'occurrence','execution_source:ref')
+            if row['role_binding']=='child': fields(p,row,'child occurrence','child_call:ref child_receipt:ref')
+            else: require(row['role_binding']=='internal' and 'child_call' not in row and 'child_receipt' not in row,'invalid internal occurrence')
+    elif kind == 'effect_boundary':
+        if 'scope_disposition' in d: fields(p,d,kind,'grant:ref scope_disposition:text')
+        else: fields(p,d,kind,'coverage:text delivered_updates:listref gaps:list')
+    elif kind=='resource_observation' and 'artifact' in d: p.raw(d['artifact'])

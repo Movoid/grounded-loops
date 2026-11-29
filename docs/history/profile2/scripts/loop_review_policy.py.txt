@@ -1,0 +1,135 @@
+"""Apply declared review predicates to the same attributable execution at two boundaries."""
+from collections import Counter
+from check_entry import text, Invalid
+from profile2 import policy, producer_test
+
+# Both public gate rules promise independent review. This floor is part of
+# that promise; it is not the default for a Loop, role or ordinary call.
+INDEPENDENT = [{'op': op, 'target': target} for op,target in (
+    ('different_executor',{'role':'enclosing'}), ('not_producer',{'subject':'subject'}),
+    ('fresh_context',{'decision':'this_review'}), ('isolated_inputs',{'view':'public_review_view'}))]
+ERRORS = (Invalid, KeyError, ValueError, TypeError, OSError, AttributeError)
+
+
+def meet(*answers):
+    return False if False in answers else None if None in answers else True
+
+
+def observation_source(p, record):
+    source = record.get('source')
+    if isinstance(source,dict):
+        try: p.raw(source)
+        except ERRORS: return False
+        return True
+    return text(source)
+
+
+def members(p, ref):
+    if not ref: return None
+    try:
+        value=p.doc(ref,'public_review_input_set')['members']; p.args_subject(value); return value
+    except ERRORS: return None
+
+
+def subset(actual, allowed):
+    if actual is None or allowed is None: return None
+    return all(allowed.get(k)==v for k,v in actual.items())
+
+
+def current_view(t, cr):
+    vp=t.get('view_policy',{}); found=[x['view'] for x in vp.get('permitted_by_original_call',[]) if x['call']==cr]
+    if vp.get('permitted_at_original_decision'): found.append(vp['permitted_at_original_decision'])
+    return found[0] if len(found)==1 else None
+
+
+def predicates(rule, boundary, actor, fresh, isolated):
+    answers=[]
+    for pred in rule:
+        op, target = pred['op'],pred['target']
+        if op=='fresh_context': answer=fresh
+        elif op=='isolated_inputs': answer=isolated
+        elif target=={'role':'enclosing'}:
+            owner=boundary.get('enclosing_executor'); answer=actor!=owner if text(owner) and text(actor) else None
+        elif 'producer_role' in target:
+            answer=producer_test(actor,boundary.get('producer_roles',{}).get(target['producer_role']))
+        else:
+            answer=producer_test(actor,{'executors':boundary.get('actual_producers'),'coverage':boundary.get('producers_coverage')})
+        answers.append(answer)
+    return meet(*answers)
+
+
+def qualification(p, q, a, xr, x, targets, current_rule, coverage_pair, executions, original_gate=None):
+    account=[]; cr=a['call']; ctx=a['context_ref']; actor=a['executor_ref']; hist=dict(a)
+    # Original profile-2 assignments explicitly enumerate actual_producers on
+    # their fixed subject. An explicit partial disposition is never complete.
+    hist.setdefault('producers_coverage','complete_for_this_subject')
+    original=list(INDEPENDENT); current=INDEPENDENT+current_rule['all']
+    for record,key in ((q['context'],'eligibility_minimum'),(a,'policy'),(original_gate or {},'eligibility_minimum')):
+        if key in record:
+            rule=p.doc(record[key],'gate_policy')['gate_minimum']; policy(rule); original+=rule['all']
+    if not all(observation_source(p,o) for o in (a,x)): return 'unknown',None
+    has_current=observation_source(p,targets)
+    if not has_current: targets={}  # unusable current facts cannot disprove historical violations
+    # Retain established violations even if the separate coverage tree is missing.
+    exp=x['exposure']; scoped=exp.get('context')==ctx
+    original_view=members(p,a['expected_view']); permitted=members(p,current_view(targets,cr))
+    actual=members(p,x['actual_view']) if scoped else None
+    fresh=False if a.get('new_context_for_decision') is False or scoped and exp.get('fresh') is False else None
+    clean=False if scoped and exp.get('private_exposures') else None
+    account += [predicates(original,hist,actor,fresh,meet(clean,subset(actual,original_view))),
+                predicates(current,targets,actor,False if targets.get('view_policy',{}).get('requires_new_decision') is True else fresh,
+                           meet(clean,subset(actual,permitted)))]
+    if False in account: return 'ineligible',None
+    account=[] if has_current else [None]
+    covr,c=coverage_pair(); tree=c['tree']; nodes={n['context']:n for n in tree}
+    ok=(text(c.get('coverage_owner')) and c.get('coverage_basis')==xr and c.get('root_context')==ctx
+        and ctx in nodes and len(nodes)==len(tree)==len(c['expected_contexts'])
+        and set(nodes)==set(c['expected_contexts']) and c['unresolved'] == [])
+    seen=set(); todo=[ctx]
+    while todo:
+        k=todo.pop()
+        if k in seen or k not in nodes: ok=False;continue
+        seen.add(k); node=nodes[k];children=node['children']; todo.extend(children)
+        ok=ok and all(ch in nodes and nodes[ch]['parent']==k for ch in children)
+    if not ok or seen!=set(nodes):account.append(None)
+    delegated=[(ref,e) for ref,e in executions if e.get('role')=='review_contributor'
+               and all(e.get(f)==x.get(f) for f in ('call','receipt','report','id','mode','origin','invocation'))]
+    if any(e.get('context_ref') not in nodes or e.get('context_ref')==ctx for _,e in delegated):account.append(None)
+    for key,node in nodes.items():
+        root=key==ctx; who=actor if root else node.get('executor_ref'); parent=node['parent']; src=node.get('execution_source')
+        # The gate owner's own scoped observation can establish a prohibited
+        # disclosure. A positive claim always needs the specific executor join.
+        if node.get('forbidden_exposure'):account.append(False)
+        if root:
+            obs=x if src==xr and parent is None and node.get('executor_ref',actor)==actor else None
+        else:
+            matched=[(ref,e) for ref,e in delegated if e.get('context_ref')==key]
+            obs=matched[0][1] if (len(matched)==1 and matched[0][0]==src and text(who)
+                and matched[0][1].get('parent_context')==parent and matched[0][1].get('executor_ref')==who) else None
+        if obs is None or not observation_source(p,obs): account.append(None); continue
+        exp=obs['exposure']; dims=node['dimensions']; actual=members(p,obs['actual_view']); claimed=node['actual_disclosures']; p.args_subject(claimed)
+        if exp.get('context')!=key: account.append(None);continue
+        # The exposure is an observation, not merely the coverage row. Compare
+        # actual file references including path and multiplicity (role names
+        # are compared separately via the role-labelled actual view).
+        disclosed=exp.get('disclosed'); shape=lambda refs:Counter((r['path'],r['sha256']) for r in refs)
+        if (not isinstance(disclosed,list) or actual is None or shape(disclosed)!=shape(actual.values()) or claimed!=actual
+                or not isinstance(exp.get('children'),list) or Counter(exp['children'])!=Counter(node['children'])
+                or dims.get('subordinate_enumeration')!='sufficient'): account.append(None)
+        fresh_values=[exp.get('fresh'),node.get('fresh_for_decision')]
+        if root: fresh_values.append(a.get('new_context_for_decision'))
+        fresh=False if any(v is False for v in fresh_values) else True if all(v is True for v in fresh_values) and dims.get('freshness')=='sufficient' else None
+        local=members(p,node['allowed_view']); private=exp.get('private_exposures')
+        clean=False if private or node.get('forbidden_exposure') else True if private==[] and node.get('forbidden_exposure')==[] and dims.get('disclosure_accounting')=='sufficient' else None
+        iso=meet(clean,subset(actual,local),subset(actual,original_view))
+        # A delegate receives its own bounded subset; the root receives the full
+        # original view. Omission is a gap, prohibited extra content a violation.
+        if actual!=local or root and actual!=original_view: iso=meet(iso,None)
+        # A permitted_at_original_decision (or per-call equivalent) selects
+        # that boundary; requires_new_decision is an optional strengthening.
+        vp=targets.get('view_policy',{});nowfresh=vp.get('requires_new_decision',False if permitted is not None else None)
+        account.extend((predicates(original,hist,who,fresh,iso),predicates(current,targets,who,
+            False if nowfresh is True else fresh if nowfresh is False else None,
+            meet(iso,subset(actual,permitted)))))
+    result=meet(*account)
+    return ('eligible' if result is True else 'unknown' if result is None else 'ineligible'),covr

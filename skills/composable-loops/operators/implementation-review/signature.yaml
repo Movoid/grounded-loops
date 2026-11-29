@@ -1,0 +1,160 @@
+catalog: loop-state/unified-draft-2
+kind: signature
+operator: implementation-review
+core:
+  workspace: null
+  fullcommit: null
+  member: skills/composable-loops/SKILL.md
+  receivingrole: attachment
+semantics:
+  workspace: null
+  fullcommit: null
+  member: skills/composable-loops/operators/implementation-review/semantics.md
+  receivingrole: attachment
+modes:
+- name: change
+  args:
+  - name: goal
+    required: true
+    carrier: file
+    type:
+      kind: file-ref
+      primitive: null
+      ref: null
+      definition: null
+  - name: baseline
+    required: true
+    carrier: file
+    type:
+      kind: file-ref
+      primitive: null
+      ref: null
+      definition: null
+  - name: contract
+    required: true
+    carrier: file
+    type:
+      kind: file-ref
+      primitive: null
+      ref: null
+      definition: null
+  - name: candidate
+    required: true
+    carrier: file
+    type:
+      kind: file-ref
+      primitive: null
+      ref: null
+      definition: null
+  - name: evidence
+    required: true
+    carrier: file
+    type:
+      kind: file-ref
+      primitive: null
+      ref: null
+      definition: null
+  - name: context
+    required: false
+    carrier: file
+    type:
+      kind: file-ref
+      primitive: null
+      ref: null
+      definition: null
+  variants:
+  - Decision
+  exports:
+  - name: verdict
+    variants:
+    - Decision
+    pointer: /value/verdict
+    carrier: value
+    type:
+      kind: primitive
+      primitive: json
+      ref: null
+      definition: null
+  conditions:
+  - name: skill-openspec-verify-change
+    materials:
+    - goal
+    - baseline
+    - contract
+    - candidate
+    - evidence
+    - context
+    semantics:
+      workspace: null
+      fullcommit: null
+      member: skills/composable-loops/operators/implementation-review/semantics.md
+      receivingrole: attachment
+  dependencies:
+  - id: skill-openspec-verify-change
+    strength: optional
+    use:
+      kind: skill
+      name: null
+      mode: null
+      slot: openspec-verify-change
+      ref: null
+    activation: skill-openspec-verify-change
+  procedure:
+    workspace: null
+    fullcommit: null
+    member: skills/composable-loops/operators/implementation-review/procedures/run.md
+    receivingrole: attachment
+- name: finding
+  args:
+  - name: question
+    required: true
+    carrier: file
+    type:
+      kind: file-ref
+      primitive: null
+      ref: null
+      definition: null
+  - name: baseline
+    required: true
+    carrier: file
+    type:
+      kind: file-ref
+      primitive: null
+      ref: null
+      definition: null
+  - name: conclusion
+    required: true
+    carrier: file
+    type:
+      kind: file-ref
+      primitive: null
+      ref: null
+      definition: null
+  - name: evidence
+    required: true
+    carrier: file
+    type:
+      kind: file-ref
+      primitive: null
+      ref: null
+      definition: null
+  variants:
+  - Decision
+  exports:
+  - name: verdict
+    variants:
+    - Decision
+    pointer: /value/verdict
+    carrier: value
+    type:
+      kind: primitive
+      primitive: json
+      ref: null
+      definition: null
+  conditions: []
+  dependencies: []
+  procedure:
+    workspace: null
+    fullcommit: null
+    member: skills/composable-loops/operators/implementation-review/procedures/run.md
+    receivingrole: attachment

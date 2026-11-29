@@ -1,0 +1,150 @@
+catalog: loop-state/unified-draft-2
+kind: signature
+operator: loop-skill-creator
+core:
+  workspace: null
+  fullcommit: null
+  member: skills/composable-loops/SKILL.md
+  receivingrole: attachment
+semantics:
+  workspace: null
+  fullcommit: null
+  member: skills/composable-loops/operators/loop-skill-creator/semantics.md
+  receivingrole: attachment
+modes:
+- name: provide
+  args:
+  - name: decision
+    required: true
+    carrier: file
+    type:
+      kind: file-ref
+      primitive: null
+      ref: null
+      definition: null
+  - name: evidence
+    required: true
+    carrier: file
+    type:
+      kind: file-ref
+      primitive: null
+      ref: null
+      definition: null
+  - name: scope
+    required: true
+    carrier: file
+    type:
+      kind: file-ref
+      primitive: null
+      ref: null
+      definition: null
+  - name: destination
+    required: false
+    carrier: file
+    type:
+      kind: file-ref
+      primitive: null
+      ref: null
+      definition: null
+  - name: context
+    required: false
+    carrier: file
+    type:
+      kind: file-ref
+      primitive: null
+      ref: null
+      definition: null
+  variants:
+  - BoundCall
+  - Composition
+  - Method
+  - Operator
+  exports:
+  - name: value
+    variants:
+    - BoundCall
+    - Composition
+    - Method
+    - Operator
+    pointer: /value
+    carrier: value
+    type:
+      kind: primitive
+      primitive: json
+      ref: null
+      definition: null
+  conditions:
+  - name: file-entry-outline-md
+    materials:
+    - decision
+    - evidence
+    - scope
+    - context
+    semantics:
+      workspace: null
+      fullcommit: null
+      member: skills/composable-loops/operators/loop-skill-creator/semantics.md
+      receivingrole: attachment
+  - name: file-references-reusable-guidance-md
+    materials:
+    - decision
+    - evidence
+    - scope
+    - context
+    semantics:
+      workspace: null
+      fullcommit: null
+      member: skills/composable-loops/operators/loop-skill-creator/semantics.md
+      receivingrole: attachment
+  - name: loop-component
+    materials:
+    - decision
+    - evidence
+    - scope
+    - context
+    semantics:
+      workspace: null
+      fullcommit: null
+      member: skills/composable-loops/operators/loop-skill-creator/semantics.md
+      receivingrole: attachment
+  dependencies:
+  - id: file-entry-outline-md
+    strength: required
+    use:
+      kind: file
+      name: null
+      mode: null
+      slot: null
+      ref:
+        workspace: null
+        fullcommit: null
+        member: skills/composable-loops/operators/loop-skill-creator/entry-outline.md
+        receivingrole: attachment
+    activation: file-entry-outline-md
+  - id: file-references-reusable-guidance-md
+    strength: required
+    use:
+      kind: file
+      name: null
+      mode: null
+      slot: null
+      ref:
+        workspace: null
+        fullcommit: null
+        member: skills/composable-loops/operators/loop-skill-creator/references/reusable-guidance.md
+        receivingrole: attachment
+    activation: file-references-reusable-guidance-md
+  - id: loop-component
+    strength: required
+    use:
+      kind: loop
+      name: null
+      mode: null
+      slot: component
+      ref: null
+    activation: loop-component
+  procedure:
+    workspace: null
+    fullcommit: null
+    member: skills/composable-loops/operators/loop-skill-creator/procedures/run.md
+    receivingrole: attachment

@@ -15,11 +15,15 @@ the completed work it produces.
 
 ## Build a loop appropriate to the outcome
 
-Use the accepted spec for the outcome and invariants of a change that goes through the gates. In your
-working notes, keep the next uncertainty, the identities of inputs, the checks, the costs you left
-out, and the evidence that would justify stopping. During discovery, probe the baseline or a
-disposable copy; start edits to the deliverable only on an authorized change assignment, after the [spec gate](../../delivery/references/spec-workflow.md) is
-passed. Record only what you need to resume the work or make the next decision.
+Probe the baseline or an authorized disposable copy. Record the uncertainty, input identities,
+checks, omitted costs and stopping evidence. For this extended method, obtain independent review of
+the [complete finding](finding-assurance.md) before returning it to the caller.
+
+If the finding warrants a change, return the evidence and remaining risks. The caller selects and
+binds the change procedure separately. Its owner checks the accepted specification and its promised
+plan review before any deliverable write, then verifies the actual change and obtains its promised
+candidate review. If the owner, required reviewer or write grant is unbound, report that missing
+binding. A passed finding supplies evidence for the decision; it does not pass either change gate.
 
 Decide how you will verify results before you increase the scale of execution. Run a known baseline
 and a small case whose answer you can derive independently; confirm that the check detects a
@@ -56,11 +60,9 @@ For each selected question:
 2. Prototype the minimum change and check it against an independent calculation or public contract.
    Include the relevant unfavorable cases and failures. Keep rejected results as information.
 3. Challenge substantive results with independent checks and, when independent review is due, bind the
-   [coordination procedure](../../delivery/references/review-coordination.md) for complex or consequential work. Agreement alone does not prove
+   [finding assurance procedure](finding-assurance.md) for complex or consequential work. Agreement alone does not prove
    that the result is correct.
-4. Integrate only the scope that the evidence supports, confirm that what you integrate is the same
-   version you evaluated, and remeasure the actual outcome. A microbenchmark winner is still only a
-   candidate. Keep a useful accepted version recoverable.
+4. Within an authorized disposable prototype, combine only the scope that the evidence supports, confirm that the combined version is the one evaluated, and remeasure the actual outcome. This investigation does not authorize a deliverable implementation or publication; the separately selected change owner retains those gates. A microbenchmark winner is still only a candidate. Keep useful accepted evidence and prototype versions recoverable.
 5. Reprofile or otherwise reevaluate the integrated result, revise your priorities and choose the
    next action you are authorized to take. Continue from the new evidence without requesting routine
    confirmation.
@@ -105,4 +107,4 @@ Running out of ideas for one technique does not mean the problem is exhausted. C
 existence of another idea does not justify unlimited speculative work. Call this a practical stopping
 point, not a proven global optimum.
 
-For a transfer, [checkpoint the assignment](../../orchestration/references/checkpoint.md). On a separate change assignment, [verify the actual deliverable](../../delivery/references/iterative-delivery.md).
+For an unfinished investigation, [transfer its ownership and record unresolved effects](../../../references/call-contract.md#continue-transfer-or-retry). Returning a finished finding to commission a change starts a separate undertaking.

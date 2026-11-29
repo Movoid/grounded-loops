@@ -1,0 +1,30 @@
+{
+  "catalog": "loop-state/unified-draft-2",
+  "kind": "return",
+  "invocation": "plan-c",
+  "dispatch": "dispatch-c1",
+  "status": "failed",
+  "input": null,
+  "binding": null,
+  "materialization": null,
+  "attachments": [
+    {
+      "role": "handoff",
+      "ref": {
+        "workspace": null,
+        "fullcommit": null,
+        "member": "skills/composable-loops/operators/spec-review/references/cold-packet/c-failure.md",
+        "receivingrole": "attachment"
+      }
+    },
+    {
+      "role": "evidence",
+      "ref": {
+        "workspace": null,
+        "fullcommit": null,
+        "member": "skills/composable-loops/operators/spec-review/references/cold-packet/authorship.txt",
+        "receivingrole": "attachment"
+      }
+    }
+  ]
+}

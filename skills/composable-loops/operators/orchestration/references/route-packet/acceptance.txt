@@ -1,0 +1,1 @@
+A bounded comparison, with the actual lines and result.

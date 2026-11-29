@@ -1,0 +1,188 @@
+"""Inspect immutable templates and independently selected producer observations."""
+from loop_wire import Blocked, call, equal, mapping, named, named_boundary, need, pointer, require, returned, strict_value, tagged, text
+
+
+def steps(route):
+    tagged(route,'route'); require(all(text(route.get(k)) for k in ('invocation','mode','revision','why','stop')),'invalid route identity or boundary')
+    out={}; ancestors={}
+    require(isinstance(route.get('steps'),list),'expected route steps')
+    for s in route['steps']:
+        key=s['id']; require(text(key) and key not in out,'duplicate or invalid step')
+        deps=s['after']; require(isinstance(deps,list) and all(d in out for d in deps),'forward, missing or cyclic after')
+        ancestors[key]=set(deps).union(*(ancestors[d] for d in deps)); out[key]=s
+        require(isinstance(s['action'],dict) and s['action'].keys()=={'mode','args'},'action needs exactly mode and named args')
+    return out,ancestors
+
+
+def template(p,r,lookup):
+    byid,anc=steps(r)
+    for key,s in byid.items():
+        if 'guard' in s:
+            g=s['guard'];require(isinstance(g,dict) and len(g)==1,'one guard predicate required');op,val=next(iter(g.items()));require(op in ('condition','present','equals','gate'),'unsupported guard')
+            if op=='condition':require(val in r.get('conditions',{}),'undeclared guard condition')
+            elif op=='gate':require(val in r.get('gates',{}),'undeclared guard gate')
+            else:
+                source=val if op=='present' else val['source'];require(isinstance(source,list) and len(source)==2 and source[0] in anc[key] and source[1] in lookup(byid[source[0]]['action']['mode'])['exports'],'invalid guard projection')
+        require(isinstance(s.get('requires',[]),list) and all(g in r.get('gates',{}) for g in s.get('requires',[])),'undeclared required gate')
+    parent=lookup(r['mode']); slots=mapping(r.get('slots',{}),'slots')
+    for k,v in slots.items(): require(isinstance(v,dict) and all(text(v.get(a)) for a in ('owner','subject','binding_point')),f'undeclared slot boundary {k}')
+    for key,s in byid.items():
+        act=s['action']; mode=lookup(act['mode']); named(mode,act['args']); require(s.get('executor_binding','any_eligible') in ('any_eligible','same_as_parent','fresh_independent'),'unknown executor binding')
+        for arg,src in act['args'].items():
+            require(isinstance(src,dict) and len(src)==1,'argument needs exactly one source'); kind,value=next(iter(src.items()))
+            if kind=='file': p.raw(value)
+            elif kind=='parent_arg':require(value in (parent['in']|parent.get('optional',{})),'unknown parent argument')
+            elif kind=='slot':require(value in slots,'undeclared slot')
+            elif kind=='output':
+                require(isinstance(value,list) and len(value)==2 and value[0] in anc[key],'non-ancestor output'); exports=lookup(byid[value[0]]['action']['mode'])['exports']; require(value[1] in exports,'unknown export')
+                require(exports[value[1]].get('carrier','value')==mode.get('arg_shapes',{}).get(arg,{'carrier':'file'})['carrier'],'incompatible carriers')
+            else:require(False,'unknown source kind')
+    return list(byid)
+
+
+class Bindings:
+    def __init__(self,p,route,selection,lookup,interface):
+        self.p=p;self.rr=route;self.sr=selection;self.lookup=lookup;self.interface=interface
+        self.route=p.doc(route,'route'); self.sel=p.doc(selection,'selection');self.byid=steps(self.route)[0]
+        from loop_shapes import checked_subject
+        checked_subject(p, self.sel, 'selection')
+        template(p,self.route,lookup);require(self.sel['route']==route and self.sel['installation_interface']==interface,'selection does not match selected route/interface');p.raw(interface)
+
+    def producer(self,name,q,row,inputs):
+        """Reopen the physical producer and corroborate every consumed installation member."""
+        from pathlib import Path
+        from check_entry import file_reference
+        from loop_wire import Install
+        host=getattr(self.lookup,'__self__',None); mode=self.lookup(name)
+        if not isinstance(host,Install):return mode  # specification vectors; no live installation claim
+        witness=self.interface; raw=self.p.raw(witness); entry=host.source(name).resolve(strict=True)
+        local=entry.parent; bound=local if name.split('#')[0] in host.external else host.root
+        installed={}; files={}; hooks=mode.get('needs',{}); uses=[v for seq in hooks.values() for v in seq]
+        if raw.startswith(b'---'):
+            need(raw==entry.read_bytes(),'inapplicable selection: changed installed producer '+name)
+            need(not uses,'unknown applicability: missing producer dependency manifest '+name)
+        else:
+            issued=q.get('context',{}).get('installation_interface');need(issued and self.p.subject(issued,'manifest')==self.p.subject(witness,'manifest'),'unknown applicability: missing or different as-issued producer closure')
+            members=self.p.doc(witness,'manifest')['members']; main=members.get(name)
+            need(main and main.get('interpretation')=='installation' and self.p.raw(main['ref'])==entry.read_bytes(),'inapplicable selection: changed installed producer '+name)
+            self.p.subject(witness,'manifest')
+            for label,item in members.items():
+                if not label.startswith(name+':file:'):continue
+                rel=label[len(name+':file:'):];target=(local/rel).resolve()
+                need(rel and not Path(rel).is_absolute() and target.is_relative_to(bound) and item['interpretation']=='artifact' and target.is_file(),'unknown producer member '+label)
+                need(self.p.raw(item['ref'])==target.read_bytes(),'inapplicable selection: changed installed dependency '+rel);installed[target]=item['ref']
+        if uses:
+            from loop_dependencies import compare_dependencies
+            compare_dependencies(self.p, host, q, row, members, installed, inputs)
+        # Original named reads can witness co-located helpers when both the historical
+        # bytes and their relation to the selected provider are independently checkable.
+        ctx=q.get('context',{}); entry_ref=ctx.get('entry'); core_ref=ctx.get('core');reads=q.get('read',[])
+        host.check_readings(self.p, q)
+        if not core_ref and isinstance(reads[0], dict):
+            core_ref = reads[0]
+        if not entry_ref and isinstance(reads[1], dict):
+            entry_ref = reads[1]
+        if entry_ref:need(self.p.raw(entry_ref)==entry.read_bytes(),'inapplicable original issuing entry')
+        if core_ref:need(self.p.raw(core_ref)==(host.root/'SKILL.md').read_bytes(),'inapplicable original common entry')
+        entry_packet=next((self.p.path(v['path']) for v in [entry_ref,*reads] if isinstance(v,dict) and self.p.raw(v)==entry.read_bytes() and Path(v['path']).name==entry.name),None)
+        need(entry_ref or entry_packet or not raw.startswith(b'---'),'unknown applicability: no original producer entry observation')
+        if not core_ref:
+            need(any(isinstance(v,dict) and self.p.raw(v)==(host.root/'SKILL.md').read_bytes() for v in reads),'unknown applicability: missing issued common entry')
+        for v in reads:
+            if isinstance(v,str):
+                v=next((r for r in [entry_ref,core_ref,*installed.values()] if r and r['path']==v),None)
+                need(v,'unknown applicability: unpinned original reading')
+            data=self.p.raw(v);src=self.p.path(v['path'])
+            if v == entry_ref:
+                continue
+            if v == core_ref:
+                if entry_packet and src.is_relative_to(entry_packet.parent):
+                    sibling = (local / src.relative_to(entry_packet.parent)).resolve()
+                    if sibling.is_relative_to(bound) and sibling.is_file() and sibling.read_bytes() == data:
+                        files[sibling] = v
+                continue
+            if entry_packet and src.is_relative_to(entry_packet.parent):
+                live=(local/src.relative_to(entry_packet.parent)).resolve();need(live.is_relative_to(bound) and live.is_file() and live.read_bytes()==data,'inapplicable original producer reading '+v['path']);files[live]=v
+            else:need(v in installed.values(),'unknown applicability: original reading outside producer closure '+v['path'])
+        for other in local.rglob('*'):
+            need(not other.is_symlink(),'unknown applicability: linked producer member')
+            if other.is_file():need(other==entry or other in installed or other in files,'unknown applicability: unwitnessed installed producer member '+str(other.relative_to(local)))
+        return mode
+
+    def reconfirm(self,key,row,original,prior):
+        checks=row.get('prerequisites_reconfirmed',{})
+        # Read two independently bound observations, never a boolean carried by the producer.
+        if not self.sel.get('owner_prerequisites',{}).get(key)==checks or not isinstance(checks,dict):return False
+        for role,expected in [('issued',prior),('current',self.rr)]:
+            if not checks.get(role):return False
+            proof=self.p.doc(checks[role],'selection');self.p.raw(proof['source'])
+            if not(proof.get('route')==expected and proof.get('step')==key and proof.get('call')==row['call'] and proof.get('state')=='settled' and proof.get('owner') and proof.get('coverage')=='complete_for_this_handoff'):return False
+        return True
+
+    def selected(self,key,active=frozenset()):
+        """A matched receipt settles this producer only on its actual, applicable inputs."""
+        need(key not in active,'cyclic provenance')
+        row=self.sel['selected'].get(key)
+        need(row,'missing selected upstream '+key)
+        p=self.p; q=p.doc(row['call'],'call'); z=p.doc(row['receipt'],'return')
+        step=self.byid[key]; mode=self.lookup(step['action']['mode'])
+        origin=q.get('origin',{})
+        need(origin.get('parent')==self.route['invocation'] and origin.get('step')==key,'inapplicable selection: producer origin')
+        old=self.route; prior=self.rr
+        issued_interface = self.interface
+        issued_selection = row.get('issued_selection')
+        sources = {next(iter(src)) for src in step['action']['args'].values()}
+        if origin.get('revision')!=self.route['revision']:
+            link=row.get('carry');need(link,'unknown applicability: missing carry')
+            prior=link['issued_route'];old=p.doc(prior,'route')
+            need(origin.get('revision')==old['revision'] and origin['parent']==old['invocation'] and link['from_step']==link['to_step']==key and steps(old)[0].get(key)==step and p.raw(link['issued_interface'])==p.raw(self.interface),'inapplicable selection: changed producing contract or step')
+            issued_interface = link['issued_interface']
+            if issued_selection is not None and 'issued_selection' in link:
+                need(issued_selection == link['issued_selection'], 'inconsistent original source selection')
+            issued_selection = link.get('issued_selection', issued_selection)
+        # A selected middle call was dispatched *before* the selection containing its return.
+        # Reopen the owner's original input choices and check the same origins again today.
+        if 'output' in sources or (prior != self.rr and sources & {'parent_arg', 'slot'}):
+            need(issued_selection, 'unknown applicability: missing original source selection')
+            issued = Bindings(p, prior, issued_selection, self.lookup, issued_interface)
+            issued._args(key, q, old, prior, active | {key})
+        prereqs=(any(step.get(k) for k in ('guard','requires','after')) or mode.get('needs') or mode.get('eligibility',{}).get('all') or step.get('executor_binding','any_eligible')!='any_eligible')
+        if prereqs:need(self.reconfirm(key,row,old,prior),'unknown applicability: producer prerequisites for '+key)
+        inputs = self._args(key,q,old,prior,active|{key}, proof_selection=issued_selection)
+        self.producer(step['action']['mode'],q,row,inputs)
+        result=returned(p,q,z,mode);need(result is not None,key+' returned '+z['status'])
+        return row,q,result,mode
+
+    def bind(self,step,q,*,allow_missing_required=False):
+        require(step in self.byid,'unknown step')
+        return self._args(step,q,self.route,self.rr,set(),allow_missing_required=allow_missing_required)
+
+    def _args(self,key,q,route,rr,active,proof_selection=None,*,allow_missing_required=False):
+        p=self.p; step=steps(route)[0][key];act=step['action'];mode=self.lookup(act['mode'])
+        missing=set(call(p,q,mode,partial=allow_missing_required))
+        require(q['mode']==act['mode'] and q.get('origin')=={'parent':route['invocation'],'revision':route['revision'],'step':key},'wrong originating step')
+        need(act['args'].keys()-missing==q['args'].keys(),'inapplicable selection: actual argument set')
+        claims = mapping(q.get('input_provenance', {}), 'input_provenance')
+        require(claims.keys() <= {name for name,source in act['args'].items() if 'output' in source},
+                'unexpected producer proof for a non-output argument')
+        require(not claims.keys() & missing, 'unexpected producer proof for a missing argument')
+        out={}
+        for arg,src in act['args'].items():
+            if arg in missing:
+                continue  # Inspect supplied arguments; do not materialize an absent one.
+            kind,value=next(iter(src.items()));actual=q['args'][arg]
+            if kind=='file': need(actual==value,'inapplicable selection: required literal '+arg);p.raw(actual);continue
+            if kind in ('slot','parent_arg'):
+                group=self.sel.get('slots' if kind=='slot' else 'parent_args',{});need(value in group,'unknown applicability: missing '+kind+' '+value);need(actual==group[value],'inapplicable selection: '+arg);continue
+            require(kind=='output' and isinstance(value,list) and len(value)==2,'invalid edge');up,export=value
+            # Matching the selected return verifies the declared export closure.
+            with named_boundary(f'argument {arg}'):
+                row,c,res,pm=self.selected(up,active)
+            decl=pm['exports'][export];need(res['variant'] in decl['variants'],'export unavailable on variant'); v=pointer(res,decl['pointer']);proof=p.doc(q.get('input_provenance',{}).get(arg),'output_proof');require(proof['route']==rr and proof['consumer']=={'step':key,'argument':arg},'wrong consumer proof'); stated=proof['source']; require(stated=={'step':up,'export_name':export,'call':row['call'],'receipt':row['receipt']},'wrong selected producer provenance');
+            expected_selection = self.sr if proof_selection is None else proof_selection
+            require(proof['selection'] == expected_selection, 'wrong selection proof')
+            if decl.get('carrier','value')=='file':
+                need(p.raw(v)==p.raw(actual), f'argument {arg}: wrong materialized file for export {export}')
+            else: need(equal(v,strict_value(p.raw(actual))),'wrong materialized value')
+            out[arg]={'source':value,'dispatch':c['id'],'argument':actual}
+        return out

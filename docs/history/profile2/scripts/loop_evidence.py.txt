@@ -1,0 +1,404 @@
+"""Offline classifications on an independently supplied observation boundary."""
+from check_entry import yaml_mapping
+from loop_wire import Blocked, Invalid, call, ident, need, require, returned, text
+from profile2 import policy, producer_test
+from loop_review_policy import qualification
+from loop_review_delivery import original_boundary, original_delivery
+
+
+def source_available(p, source):
+    """Reopen cited bytes. An inline account relies on its supplying owner."""
+    if isinstance(source, dict):
+        try:
+            p.raw(source)
+        except (Invalid, OSError, TypeError, KeyError):
+            return False
+        return True
+    return text(source)
+
+
+def read_interface(p,ref):
+    raw=p.raw(ref).decode()
+    if raw.startswith('---\n'):
+        from check_entry import FRONT_MATTER,public_entry
+        op=yaml_mapping(FRONT_MATTER.match(raw)[1],'front matter')['name'];return {op+'#'+k:v for k,v in public_entry(raw,op).items()}
+    return yaml_mapping(raw,'interface')
+
+
+def condition(p,subject,designation,boundary,cid,step=None,notes=None,resolve_sources=None):
+    from loop_shapes import checked_subject
+    b = p.doc(boundary, 'condition_boundary')
+    try:
+        require(isinstance(b.get('observed'), list), 'expected a condition observation list')
+        # Check each observed member below so an unreadable third record cannot hide a conflict.
+        checked_subject(p, {**b, 'observed': []}, 'condition_boundary')
+    except (Invalid, ValueError, KeyError, TypeError, OSError) as exc:
+        if notes is not None:
+            notes.append({'reason': str(exc)})
+        return 'unknown'
+    src=read_interface(p,designation)
+    if step:
+        r=p.doc(subject,'route'); decl=r['conditions'][cid]; s=next(x for x in r['steps'] if x['id']==step); require(s['guard']=={'condition':cid} and designation==subject,'wrong guard site'); who={'parent':r['invocation'],'revision':r['revision'],'step':step}; use={'guard':step}; mats={k:v['file'] for k,v in decl['material'].items()}
+    else:
+        q=p.doc(subject,'call');call(p,q); m=src[q['mode']]; decl=m['conditions'][cid];who={k:q[k] for k in ('id','invocation','mode','origin') if k in q};use={'dependency_activation':q['mode']};mats={k:q['args'].get(k,q.get('context',{}).get('condition_material',{}).get(k)) for k in decl['material']}
+    if any(v is None for v in mats.values()):return 'unknown'
+    p.args_subject(mats);key={'declaration':designation,'condition':cid,'use':use,'identity':who,'subjects':mats}
+    if not step:
+        try:
+            claims = q.get('input_provenance', {})
+            require(isinstance(claims, dict), 'invalid input provenance map')
+            if resolve_sources is not None or 'origin' in q or claims.keys() & mats.keys():
+                need(resolve_sources is not None, 'missing independent source selection for condition material')
+                verified = resolve_sources(q)
+                selected_names = mats.keys() & verified.keys()
+                need(selected_names == claims.keys() & mats.keys(), 'unverified condition material source')
+                material = {name: claims[name] for name in selected_names}
+                if material:
+                    key['material_sources'] = material
+        except (Invalid, ValueError, KeyError, TypeError, OSError, RecursionError) as exc:
+            if notes is not None:
+                notes.append({'reason': str(exc)})
+            return 'unknown'
+    if b['expected']!=key or decl['owner_role']!=b['owner_role'] or not text(b.get('owner')) or not text(b.get('as_of')):return 'unknown'
+    values=set(); gap=b['coverage']!='complete_for_this_handoff'
+    for ref in b['observed']:
+        try:
+            d = p.typed(ref, 'condition_observation')
+            if d['key'] != key or d['as_of'] != b['as_of'] or d['owner'] != b['owner']:
+                if notes is not None:
+                    notes.append({'record': ref, 'reason': 'different condition subject, owner or snapshot'})
+                continue
+            p.raw(d['evidence'])
+            if type(d['decision']) is bool:
+                values.add(d['decision'])
+            else:
+                gap = True
+        except (Invalid, ValueError, OSError, TypeError, KeyError) as err:
+            gap = True
+            if notes is not None:
+                notes.append({'record': ref, 'reason': str(err)})
+    return 'conflict' if len(values)>1 else 'unknown' if gap or not values else str(values.pop()).lower()
+
+
+def effect(p,qr,br,gr,mr,operation,target,writer,scope=None,retained=()):
+    q=p.doc(qr,'call');call(p,q); b=p.doc(br,'effect_boundary');g=p.doc(gr,'grant');m=p.doc(mr,'resource_observation');k=b['current_subject'];
+    expected={**{n:q[n] for n in ('mode','invocation','id','origin') if n in q},'call':qr,'grant':gr,'operation':operation,'target':target,'issuer':g['issuer']}
+    good=(expected==k and b['issuer']==g['issuer']==m['owner'] and b['actual_mapping']==mr and writer==m['writer']==b['writer']==q['context'].get('executor') and g['decision']=='allow' and g['target']==m['target']==target and g['operation']==operation and q['context'].get('grant')==gr)
+    state='admit' if good and (type(b.get('next_bounded_effect')) is int or text(b.get('next_bounded_effect'))) and b.get('source') and b.get('coverage')=='complete_for_this_handoff' and not b.get('gaps') and b.get('as_of') else 'unknown'
+    # A local content observation names real bytes. Two stale copies agreeing do not
+    # reconfirm the resource. Opaque external allocations rely on the owner's handoff.
+    if 'artifact' in m:
+        try:
+            artifact=m['artifact']
+            require(artifact['path']==target,'observed resource path differs from requested target')
+            p.raw(artifact)
+        except (Invalid, KeyError, TypeError, OSError):
+            state='unknown'
+
+    if not source_available(p, b.get('source')) or ('source' in m and not source_available(p, m['source'])):
+        state = 'unknown'
+    # Affirmative update coverage is not the scope of the original permission.
+    effect_id=b.get('next_bounded_effect'); approval=None
+    if scope is not None:
+        proof=p.doc(scope,'effect_boundary')
+        if not isinstance(proof.get('source'), dict) or not source_available(p, proof['source']):
+            state = 'unknown'
+        # Use the separately supplied owner's source selection for this boundary.
+        expected_source = proof.get('boundary_source', m.get('source', proof.get('source')))
+        if expected_source != b.get('source') or not source_available(p, expected_source):
+            state = 'unknown'
+        if proof.get('current_subject')==expected and proof.get('issuer')==g['issuer'] and proof.get('writer')==writer and proof.get('actual_mapping')==mr and proof.get('next_bounded_effect')==effect_id and proof.get('as_of')==b.get('as_of'):
+            approval=proof.get('scope_disposition') if proof.get('prior_effects')==b.get('prior_effects') and proof.get('grant')==gr else None
+    if state=='admit' and approval!='within':state='stop' if approval=='outside' else 'unknown'
+    for r in [*b['delivered_updates'],*retained]:
+        try:
+            u=p.doc(r,'authority_update')
+            if not source_available(p, u.get('source')):
+                state='unknown'
+                continue
+        except (Invalid, OSError, TypeError, ValueError, KeyError):
+            state='unknown'
+            continue
+        if u.get('subject')==expected and u.get('issuer')==g['issuer'] and u.get('decision') in ('withdraw','revoke','invalidate_entry'):state='stop';break
+        if not isinstance(u.get('subject'),dict) or set(u['subject'])!=set(expected) or u['subject']==expected:state='unknown'
+    return {'state':state,'prior_effects':b['prior_effects']}
+
+
+def role_qualification(p,rule,observed,scope):
+    """Evaluate an internal occurrence on this actual product, without inventing a child call."""
+    facts = [v for v in scope.get('qualification_targets',[]) if v.get('key')==observed['key'] and v.get('product')==observed['product']]
+    row = facts[0] if len(facts)==1 else {}
+    return actor_qualification(p,rule,observed['executor_ref'],observed['context_ref'],scope.get('host_executor'),row)
+
+
+def actor_qualification(p,rule,actor,context,enclosing,row):
+    answers=[]
+    if row:p.raw(row['source'])
+    for pred in rule['all']:
+        op,target=pred['op'],pred['target'];answer=None
+        if target=={'role':'enclosing'}:
+            if enclosing:answer=actor!=enclosing
+        elif 'producer_role' in target:
+            answer=producer_test(actor,row.get('producer_roles',{}).get(target['producer_role']))
+        elif op in ('not_producer','different_executor'):
+            prod=row.get('producers')
+            if isinstance(prod,list) and actor in prod:answer=False
+            elif isinstance(prod,list) and row.get('producer_coverage')=='complete_for_this_subject':answer=True
+        elif op=='fresh_context':
+            if row.get('context')==context and type(row.get('fresh')) is bool:answer=row['fresh']
+        elif op=='isolated_inputs' and row.get('context')==context:
+            # An unenumerated contributor is not a clean context.
+            view=row.get('permitted_view'); nodes=row.get('disclosures',[]); expected=row.get('expected_contexts',[])
+            if view:
+                allowed=p.doc(view,'public_review_input_set')['members'];p.args_subject(allowed)
+                for n in nodes:
+                    p.args_subject(n['members']);p.raw(n['source'])
+                if any(n.get('forbidden') or any(allowed.get(k)!=v for k,v in n['members'].items()) for n in nodes):answer=False
+                elif (context in expected and len(nodes)==len(expected)==len(set(expected))
+                        and {n['context'] for n in nodes}==set(expected)
+                        and next(n for n in nodes if n['context']==context)['members']==allowed
+                        and row.get('coverage')=='complete_for_this_handoff'
+                        and all(n.get('complete') is True for n in nodes)):answer=True
+        answers.append(answer)
+    return 'ineligible' if False in answers else 'unknown' if None in answers else 'eligible'
+
+
+def _observed_role(p, record, fact, scope):
+    fields = ('key', 'executor_ref', 'context_ref', 'inputs', 'product', 'role_binding')
+    if any(fact.get(k) != record.get(k) for k in fields):
+        return False
+    if not text(fact.get('executor_ref')) or not text(fact.get('context_ref')):
+        return False
+    for item in [*fact['inputs'], fact['product']]:
+        p.raw(item)
+    if fact['role_binding'] == 'internal':
+        return not any(k in obj for obj in (record, fact) for k in ('child_call','child_receipt'))
+    if fact['role_binding'] != 'child':
+        return False
+    # A role occurrence names a product, not merely a valid unrelated pair.
+    rows = [r for r in scope.get('child_bindings', []) if r.get('key') == fact['key']]
+    if len(rows) != 1:
+        return False
+    selected = rows[0]
+    for k in ('child_call', 'child_receipt', 'executor_ref', 'context_ref'):
+        if not fact.get(k) or not (selected.get(k) == record.get(k) == fact[k]):
+            return False
+    p.raw(selected['source'])
+    child = p.doc(selected['child_call'], 'call')
+    receipt = p.doc(selected['child_receipt'], 'return')
+    result = returned(p, child, receipt)
+    origin = child.get('origin', {})
+    return (origin.get('parent') == fact['key']['invocation'] and origin == selected.get('origin')
+            and result is not None and receipt['result'] == fact['product']
+            and selected.get('args') == child['args']
+            and sorted(r['sha256'] for r in child['args'].values()) == sorted(r['sha256'] for r in fact['inputs']))
+
+
+def roles(p,qr,zr,owner,interface):
+    q=p.doc(qr,'call');z=p.doc(zr,'return');returned(p,q,z); b=p.doc(owner,'role_owner');s=b['scope'];mode=read_interface(p,interface);mode=mode.get(q['mode'],mode); slots=mode.get('role_slots',{});policy(mode['eligibility']); host={k:q[k] for k in ('mode','id','origin','invocation') if k in q};need(s['host']==host and s['host_call']==qr and b['interface']==interface,'unknown role host/interface');rows=[]
+    # Whole-mode minima concern the actor of this call, not any of its internal roles.
+    rule=mode['eligibility']; host_state='eligible'
+    if rule['all']:
+        host_state='unknown'; obs=s.get('host_qualification') or {}; actor=s.get('host_executor');ctx=s.get('host_context')
+        if (text(actor) and text(ctx) and obs.get('call')==qr and obs.get('receipt')==zr
+                and obs.get('interface')==interface and obs.get('executor_ref')==actor
+                and obs.get('context')==ctx and obs.get('source')):
+            host_state=actor_qualification(p,rule,actor,ctx,s.get('enclosing_executor'),obs)
+    indexes = b.get('occurrence_records',z['evidence'])
+    for r in indexes:
+        require(r in z['evidence'],'role index not in receipt');rows+=p.doc(r,'role_occurrences')['occurrences']
+    active=set(s['observed_active'])|{k for k,v in slots.items() if v['activation']=='required'};required=s['required_occurrences'];out=[host_state]
+    for k in required:
+        slot=slots[k['slot']]; ok=(all(k.get(n)==v for n,v in host.items()) and k['host_call']==qr and k['role']==slot['role'] and text(k.get('occurrence'))); found=[r for r in rows if r['key']==k];state='unknown'
+        if ok and len(found)==1:
+            r=found[0]; ref=r['execution_source'];f=p.doc(ref,'role_observation');
+            if ref in b['source_observations'] and _observed_role(p,r,f,s):
+                rule=slot['eligibility'];policy(rule);state=role_qualification(p,rule,f,s)
+        out.append(state)
+    missing=active-{k['slot'] for k in required};return 'ineligible' if 'ineligible' in out else 'unknown' if missing or 'unknown' in out or s['qualified_slots_scope']!='complete_for_this_handoff' else 'eligible'
+
+
+def gap_closed(packet, history, accounting, receipt, gap, reject, errors):
+    """A material check stays open until all applicable deciding observations support it."""
+    supported = set()
+    for row in history.get('gap_resolutions', []):
+        try:
+            if (row.get('original_receipt') != receipt or row.get('gap') != gap
+                    or row.get('owner') != accounting['owner'] or row.get('as_of') != accounting['as_of']):
+                continue
+            judge = row.get('judge')
+            appointments = [a for a in history.get('gap_judges', []) if judge and a.get('judge') == judge
+                            and a.get('gap') == gap and a.get('assurance') == gap['assurance']]
+            if not appointments:
+                continue
+            for appointment in appointments:
+                packet.raw(appointment['source'])
+            observation = yaml_mapping(packet.raw(row['observation']).decode(), 'bounded check observation')
+            require(observation.get('gap') == gap and observation.get('original_receipt') == receipt
+                    and observation.get('judge') == judge, 'deciding observation does not match its owner record')
+            evidence = observation.get('evidence')
+            require(isinstance(evidence, list) and evidence, 'missing deciding evidence')
+            for source in evidence:
+                packet.raw(source)
+            supported.add(observation.get('supported') is True and observation.get('unresolved') == [])
+        except errors as exc:
+            reject(row, 'gap resolution', exc)
+            supported.add(False)
+    return supported == {True}
+
+
+def gate(p,gr,hr,retained=()):
+    g=p.doc(gr,'gate');h=p.doc(hr,'gate_history');t=p.doc(h['current_targets'],'gate_targets'); rule=p.doc(g['eligibility_minimum'],'gate_policy')['gate_minimum'];policy(rule); req=g['required_inputs']; roles=g.get('input_roles',{});sub=lambda v:p.args_subject(v,roles); expected=sub(req)
+    rule_name=g.get('rule');positive={'one_independent_review':'Pass','one_independent_combination':'Suitable'}.get(rule_name)
+    require(positive and positive==g.get('require_verdict') and (rule_name!='one_independent_combination' or g['mode']=='integration-review#combination'),'unsupported or inconsistent gate rule')
+    for extra in retained:
+        more=p.doc(extra,'gate_history');mt=p.doc(more['current_targets'],'gate_targets');need(mt['gate']==t['gate'] and more['scope']==h['scope'] and sub(more['current_required'])==expected,'foreign retained facts');p.raw(more['accounting']['source'])
+        if more['accounting']['coverage']!='complete_for_this_handoff':h['known_observational_gaps'].append('incomplete retained accounting')
+        for group in ('issued','received','expected_assignments','received_execution_observations','coverage_observations','known_observational_gaps','gap_resolutions','gap_judges','original_subjects','original_deliveries'):
+            if group == 'gap_judges' and (more['accounting']['owner'],more['accounting']['as_of']) != (h['accounting']['owner'],h['accounting']['as_of']):continue
+            for elt in more.get(group,[]):
+                if elt not in h.setdefault(group,[]):h[group].append(elt)
+    need(t['policy']==g['eligibility_minimum'] and t['mode']==g['mode'] and t['gate']==g['id'] and t['scope']==h['scope']==g['scope'] and sub(t['subject'])==sub(h['current_required'])==expected,'current target/subject mismatch')
+    acc=h['accounting'];p.raw(acc['source']);gaps=list(h['known_observational_gaps']); gap=bool(gaps or acc['coverage']!='complete_for_this_handoff' or not acc['owner'] or not acc['as_of']); decisions=[]; details=[]; received=set();pending=[]
+    # The trusted history selects the worklist; a rejected item is local evidence,
+    # not a reason to erase the independently authenticated observations beside it.
+    errors=(ValueError,TypeError,KeyError,IndexError,OSError,AttributeError,RecursionError)
+    rejected=[]; cache={}
+    def reject(ref,where,exc):
+        record={'record':ref,'where':where,'reason':str(exc) or 'unusable observation'}
+        if record not in rejected:rejected.append(record)
+    def rows(group,kind,report=True):
+        if group not in cache:
+            result=[]
+            for ref in h[group]:
+                try:
+                    if kind in ('call','return'):
+                        # Match the issued identity before interpreting its decision or gaps.
+                        obj = p.doc(ref, kind)
+                        ident(obj)
+                    else:
+                        obj = p.typed(ref, kind)
+                    result.append((ref,obj))
+                except errors as exc:
+                    if report:reject(ref,kind,exc)
+            cache[group]=result
+        return cache[group]
+    criterion=('invocation','id','mode','origin')
+    def assignment(cr,q,report=True):
+        return one('expected_assignments','review_assignment',lambda o:o['call']==cr and all(o.get(k)==q.get(k) for k in criterion) and o['role']=='review',report)
+    def execution(cr,rr,a,reports,report=True):
+        return one('received_execution_observations','review_execution',lambda o:o['call']==cr and o['receipt']==rr and o['report'] in reports and all(o.get(k)==a.get(k) for k in criterion+('role','executor_ref','context_ref')),report)
+    def coverage(cr,rr,ctx,scope,report=True):
+        return one('coverage_observations','review_coverage',lambda o:o['call']==cr and o['receipt']==rr and o['executed_context']==ctx and o['subject_scope']==scope,report)
+    def one(group,kind,pred,report):
+        matches=[]
+        for ref,obj in rows(group,kind,report):
+            try:
+                if pred(obj):matches.append((ref,obj))
+            except errors as exc:
+                if report:reject(ref,kind,exc)
+        need(len(matches)==1,'unmatched '+kind);return matches[0]
+
+    issued=rows('issued','call');rets=rows('received','return')
+    qualifications={}; findings={}; material_gaps=[]; paired={}; verified_rows={}
+    scope=g['scope']
+    excluded = []
+    for rr,z in rets:
+        if rr['sha256'] in received:continue
+        received.add(rr['sha256']);pairs=[(r,q) for r,q in issued if ident(q)==ident(z)]
+        if len(pairs)!=1:reject(rr,'receipt identity','missing or ambiguous original issued call');continue
+        cr,q=pairs[0]
+        paired[rr['sha256']]=(cr,q,rr,z)
+        try:
+            if q['mode'] != g['mode']:
+                excluded.append(dict(call=cr, receipt=rr, reason='different review mode'))
+                continue
+            historical_roles, original_gate = original_boundary(p, h, cr, q)
+            historical = p.args_subject(q['args'], historical_roles)
+            if historical != expected:
+                excluded.append(dict(call=cr, receipt=rr, reason='different original business subject'))
+                continue
+            if original_gate and original_gate['scope'] != scope:
+                excluded.append(dict(call=cr, receipt=rr, reason='different original review scope'))
+                continue
+            val=returned(p,q,z)
+            if val is None:
+                gap|=bool(z.get('material_gaps'));continue
+            vs=[v for v in z['reviews'] if v['scope']==scope and p.args_subject(v['inputs'], historical_roles)==historical]
+            require(len(vs)==1 and val.get('variant')=='Decision' and isinstance(val.get('value'),dict) and val['value'].get('verdict')==vs[0]['verdict'] and vs[0]['verdict'] in (positive,'Revise','InsufficientEvidence'),'no matching scoped decision')
+        except errors as exc:reject(rr,'received decision',exc);continue
+        v=vs[0]
+        try:
+            ar,a=assignment(cr,q)
+            xr,x=execution(cr,rr,a,[v['evidence']])
+            ctx=a['context_ref'];need(a['subject']['scope']==scope and p.args_subject(a['subject']['args'],historical_roles)==historical and text(a['executor_ref']) and text(ctx),'unknown assignment subject')
+            state,covr=qualification(p,q,a,xr,x,t,rule,lambda:coverage(cr,rr,ctx,scope),rows('received_execution_observations','review_execution'),original_gate)
+            if state == 'eligible':
+                original_delivery(p, h, cr, rr, q, a, x, historical_roles)
+                verified_rows[rr['sha256']]=dict(assignment=ar,execution=xr,coverage=covr)
+        except errors as exc:
+            reject(rr,'qualification',exc);state='unknown'
+        details.append({'id':q['id'],'qualification':state,'verdict':v['verdict']});gap|=state=='unknown'
+        if state=='eligible':
+            inv=q['invocation'];qualifications.setdefault(inv,set()).add(v['verdict']);decisions.append((rr,v['verdict'],inv));findings[rr['sha256']]=(cr,val,q,historical_roles)
+    for r,q in issued:
+        if not any(ident(q)==ident(z) for _,z in rets):pending.append(q['id'])
+    disputed={k for k,vv in qualifications.items() if len(vv)>1};gap|=bool(disputed);decisions=[(rr,v) for rr,v,inv in decisions if inv not in disputed];votes={v for _,v in decisions};yes=g['require_verdict'];adverse='Revise';
+    for rr,v in decisions:
+        if v=='InsufficientEvidence':
+            try:
+                cr,val,q,historical_roles=findings[rr['sha256']];missing=val['value'].get('material_gaps',[]);gap|=not missing
+                for item in missing:
+                    identified = (item.get('id') and item.get('check') and item.get('scope') == scope
+                                  and item.get('dispatch') == q['id'] and p.args_subject(item.get('inputs', {}), historical_roles) == expected
+                                  and item.get('assurance'))
+                    ok = identified and gap_closed(p, h, acc, rr, item, reject, errors)
+                    gap|=not ok
+                    if not ok:material_gaps.append(item)
+            except errors as exc:reject(rr,'gap resolution',exc)
+    gap|=bool(rejected)
+    state='conflict' if yes in votes and adverse in votes else 'unknown' if gap else 'revise' if adverse in votes else 'passed' if yes in votes else 'pending'
+    pending=sorted(set(pending)); outstanding=gaps+material_gaps+rejected
+    def observed_matches():
+        # The presented projection must not contribute votes or owner gaps.
+        # Consume each independently paired receipt at most once and compare
+        # full references, not just the receipt's content digest.
+        remaining=set(paired)
+        observed=g['observed']
+        if not isinstance(observed,list):return False
+        for row in observed:
+            digest=row['receipt']['sha256']
+            if digest not in remaining:return False
+            remaining.remove(digest)
+            cr,q,rr,z=paired[digest]
+            if row['call']!=cr or row['receipt']!=rr:return False
+            links=verified_rows.get(digest)
+            if links is None:
+                # A non-eligible observation need not assert unavailable
+                # links, but every asserted link must still join this pair.
+                links={}
+                if any(k in row for k in ('assignment','execution','coverage')):
+                    links['assignment'],a=assignment(cr,q,report=False)
+                    original_roles,boundary=original_boundary(p,h,cr,q)
+                    if p.args_subject(a['subject']['args'],original_roles)!=p.args_subject(q['args'],original_roles):return False
+                    if boundary and a['subject']['scope']!=boundary['scope']:return False
+                if 'execution' in row or 'coverage' in row:
+                    original_scope=a['subject']['scope']
+                    reports=[v['evidence'] for v in z.get('reviews',[]) if v['scope']==original_scope]
+                    if z.get('status') in ('checkpoint','failed'):reports=z.get('evidence',[])
+                    links['execution'],_=execution(cr,rr,a,reports,report=False)
+                if 'coverage' in row:
+                    links['coverage'],c=coverage(cr,rr,a['context_ref'],original_scope,report=False)
+                    if c['coverage_basis']!=links['execution']:return False
+                links={k:v for k,v in links.items() if k in row}
+            if any(row.get(k)!=v for k,v in links.items()):return False
+        return not remaining
+
+    try:
+        mismatch = (not observed_matches()
+                    or not isinstance(g['pending'],list)
+                    or sorted((p.doc(item,'call')['id'] if isinstance(item,dict) else item) for item in g['pending'])!=pending
+                    or g['gaps']!=outstanding or ('state' in g and g['state']!=state))
+    except errors:mismatch=True
+    return {'state':state,'decisions':details,'pending':pending,'gaps':outstanding,'projection_mismatch':mismatch,
+            **({'excluded':excluded} if excluded else {})}

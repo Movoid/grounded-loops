@@ -1,0 +1,12 @@
+"""Only real Markdown headings supply section locators, including duplicate slugs."""
+import re
+from check_entry import document,label
+
+def headings(source):
+    seen=set();tokens=document(source)
+    for i,t in enumerate(tokens):
+        if t.type=='heading_open':
+            slug=re.sub(r'[^\w -]','',label(tokens[i+1].children).lower()).replace(' ','-');anchor=slug;n=0
+            while anchor in seen:n+=1;anchor=f'{slug}-{n}'
+            seen.add(anchor)
+    return seen

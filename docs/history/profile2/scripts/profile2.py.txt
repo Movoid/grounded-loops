@@ -1,0 +1,125 @@
+"""The versioned public interface. Procedure fences are extracted, never executed."""
+import re
+
+from check_entry import FRONT_MATTER, Invalid, dependencies, document, label, mapping, text, yaml_mapping
+
+
+FILE_INTERPRETATIONS = frozenset('''artifact installation manifest public_review_input_set
+    route call return result selection output_proof condition_boundary condition_observation
+    gate gate_policy gate_history gate_targets review_assignment review_execution review_coverage
+    role_occurrences role_observation role_owner grant resource_observation effect_boundary
+    authority_update'''.split())
+
+
+def require(value, message):
+    if not value:
+        raise Invalid(message)
+
+
+def profile(source):
+    match = FRONT_MATTER.match(source)
+    require(match, 'missing YAML front matter')
+    version = yaml_mapping(match[1], 'front matter').get('loop_profile', 1)
+    require(type(version) is int and version in (1, 2), 'unsupported loop_profile')
+    return version
+
+
+def body(source, name):
+    tokens = document(source)
+    active = wanted = False
+    sections = headings = 0
+    fences = []
+    for i, token in enumerate(tokens):
+        if token.level != 0:
+            continue
+        if token.type == 'heading_open':
+            title = label(tokens[i + 1].children)
+            if token.tag in ('h1', 'h2'):
+                active = token.tag == 'h2' and title == 'Procedures'
+                sections += active
+                wanted = False
+            elif active:
+                wanted = token.tag == 'h3' and title == name
+                headings += wanted
+        elif wanted and token.type == 'fence' and token.info.strip() == 'procedure':
+            fences.append(token.content)
+    require(sections == headings == len(fences) == 1 and fences[0].strip(), f'missing or ambiguous procedure {name}')
+    return fences[0]
+
+
+OPS = {'different_executor': [{'role':'enclosing'}, {'producers_of':'subject'}],
+       'not_producer':[{'subject':'subject'}], 'fresh_context':[{'decision':'this_review'}],
+       'isolated_inputs':[{'view':'public_review_view'}]}
+
+
+def policy(rule):
+    require(isinstance(rule, dict) and rule.keys() == {'all'} and isinstance(rule['all'], list), 'eligibility: expected all list')
+    for p in rule['all']:
+        require(isinstance(p, dict) and p.keys() == {'op','target'} and isinstance(p['op'],str)
+                and (p['target'] in OPS.get(p['op'], []) or (p['op']=='different_executor'
+                     and isinstance(p['target'],dict) and p['target'].keys()=={'producer_role'}
+                     and text(p['target']['producer_role']))), f'unknown eligibility predicate {p}')
+
+
+def producer_test(actor, binding):
+    """Known membership is conclusive; absence is evidence only in a complete set."""
+    if not isinstance(binding,dict) or not text(actor): return None
+    group = binding.get('executors')
+    if not isinstance(group,list): return None
+    if actor in group: return False
+    if all(text(member) for member in group) and binding.get('coverage')=='complete_for_this_subject': return True
+    return None
+
+
+def declarations(source, mode):
+    fields = set('in out effects needs procedure eligibility exits exports'.split())
+    extras = set('optional conditions role_slots arg_shapes'.split())
+    require(fields <= mapping(mode,'mode').keys() <= fields | extras, 'unknown or missing profile 2 mode field')
+    require(text(mode['procedure']) and re.fullmatch('[a-zA-Z][a-zA-Z0-9_-]*', mode['procedure']), 'invalid procedure ID')
+    body(source, mode['procedure'])
+    policy(mode['eligibility'])
+    for slot in mapping(mode.get('role_slots',{}),'role_slots').values():
+        require(isinstance(slot,dict) and slot.keys()=={'role','activation','eligibility'} and slot['role'] in ('plan','act','review') and slot['activation'] in ('required','if_used'), 'invalid role slot')
+        policy(slot['eligibility'])
+    exits = mapping(mode['exits'], 'exits')
+    require(exits.keys()=={'result','checkpoint','failed'} and all(text(exits[k]) for k in ('checkpoint','failed')), 'invalid exits')
+    vs = mapping(mapping(exits['result'],'result exit').get('variants'), 'variants')
+    require(vs and all(text(v) for v in vs.values()), 'invalid result variants')
+    for name, export in mapping(mode['exports'], 'exports').items():
+        require(isinstance(export, dict) and {'pointer', 'variants'} <= export.keys()
+                <= {'pointer', 'variants', 'carrier', 'interpretation'}
+                and isinstance(export['pointer'], str) and export['pointer'].startswith('/')
+                and not re.search(r'~(?![01])', export['pointer'])
+                and isinstance(export['variants'], list) and export['variants']
+                and all(v in vs for v in export['variants'])
+                and export.get('carrier', 'value') in ('file', 'value'), f'invalid export: {name}')
+        if 'interpretation' in export:
+            interpretation = export['interpretation']
+            require(export.get('carrier') == 'file' and text(interpretation)
+                    and interpretation in FILE_INTERPRETATIONS, f'invalid file interpretation for export: {name}')
+    args = mapping(mode['in'],'in') | mapping(mode.get('optional',{}),'optional')
+    for arg,shape in mapping(mode.get('arg_shapes',{}),'arg_shapes').items():
+        require(arg in args and isinstance(shape, dict), f'invalid arg shape: {arg}')
+        if shape.get('carrier') == 'file':
+            interpretation = shape.get('interpretation', 'artifact')
+            require(shape.keys() <= {'carrier', 'interpretation'} and text(interpretation)
+                    and interpretation in FILE_INTERPRETATIONS, f'invalid file interpretation for argument: {arg}')
+        else:
+            require(shape.keys() == {'carrier', 'type'} and shape['carrier'] == 'value'
+                    and shape['type'] in 'integer number string boolean null object array any'.split(),
+                    f'invalid arg shape: {arg}')
+    conds = mapping(mode.get('conditions',{}),'conditions')
+    for c in conds.values():
+        require(isinstance(c,dict) and text(c.get('owner_role')) and text(c.get('meaning')) and isinstance(c.get('material'),list) and all(k in args or k=='context' for k in c['material']), 'invalid condition declaration')
+    # Reuse the same dependency locator and argument grammar as the legacy reader.
+    legacy = {k:v for k,v in mode.items() if k in ('in','out','effects','optional')}
+    legacy.update(then='public exits',needs={})
+    for strength,seq in mapping(mode['needs'],'needs').items():
+        require(isinstance(seq,list),'needs: expected list')
+        legacy['needs'][strength]=[]
+        for dep in seq:
+            if isinstance(dep,dict):
+                when=dep.get('when'); require(dep.keys()=={'use','when'} and isinstance(when,dict) and when.keys()=={'condition'} and when['condition'] in conds,'unknown activation condition')
+                dep={'when':when['condition'],'use':dep['use']}
+            legacy['needs'][strength].append(dep)
+    return list(dependencies(legacy))

@@ -1,17 +1,11 @@
-# Checkpoint so work survives interruptions
+# Checkpoint and reconcile before continuing
 
-Keep useful inputs, independent checks, source identities and a reproduction entry point as soon as you create them. Check their scope before reusing them.
-Keep a compact state from which you can resume: the best version, which version of each source and
-input you used, the entry points that reproduce the evidence, the decision, unresolved risks, pending
-jobs and the next action.
-For further reading on asset contracts, canonical inputs and scoped cleanup, see
-[Architecture and scale](../../delivery/references/architecture-and-scale.md); link to them instead of copying their contents.
+Keep verified inputs and exact versions, the best current result, reproducible evidence, actual assurance, unresolved items with owners and next actions, and the resume condition. Save useful observations when made; do not restart completed experiments or overwrite the evidence you would reuse. A route you own also carries its [current route and gate state](route-records.md); a direct leaf does not invent a route. A checkpoint does not schedule anything or imply an executor is still running.
 
-When you resume, check completed and pending work against the artifacts. Do not restart completed
-experiments, launch duplicate jobs, overwrite a frozen run, or treat a background completion as a new
-task. Follow the harness's rules for waiting and notifications and continue the existing objective. A
-durable checkpoint does not schedule work by itself: do not claim that the agent keeps running after
-its session ends.
+Prefer the suitable existing executor and same nonterminal invocation/workspace for ordinary continuation. Before transfer, reconcile the live process and executor, prior effects, ownership, remaining budget and reservations. Subtract held capacity; unverifiable capacity that matters leaves affected work blocked. A reservation is neither released by silence nor a grant to act. Keep a late notice attached to its original dispatch; reconcile effects without making it the current owner or counting another decision. A lost process is not by itself failed invocation. Initialize an independent requirement in a fresh eligible public view; ordinary correction retains that same reviewer, its findings and complete changed subject. Assurance is not transferred to a new executor; unavailable continuity checkpoints the gate instead of closing findings with a replacement.
 
+## Resuming a measurement with a held resource
 
-Prefer the existing suitable executor for further observations on the same assignment. Before transferring, verify which external process and effects still exist, outstanding reservations, owners and uncertainty. If a comparison depended on a lost resource, preserve verified samples and report whether to remeasure or block. Independent gates require a separate unprimed context.
+The caller transfers an Investigation checkpoint after verifying the same process and held fixture. This is a semantic example, not an observed checkpoint or a claim that sample evidence exists. In a real handoff, resolve saved evidence and the real reservation owner. If the warm process is gone or the owner cannot be reconciled, do not call a substitute comparable: check whether the accepted criterion permits a new matched measurement or report the blocker. A late notice from the first dispatch still belongs to it, not the successor dispatch, and does not authorize a duplicate trial.
+
+Use matching JSON Call/Return in the [single file handoff](../../../references/file-interface.md) for separately issued dispatches, preserving original receipts/effects. Keep route/resume explanations opaque; a direct leaf invents no typed Binding or Input controller. If a caller proposes updated input, the owning callee must legally accept it at a safe point; delivery is not acceptance. Keep original source/corrections, review/retry/service history and lifetime budgets, and recheck affected success barriers. A nonterminal update can continue the same invocation; terminal work never revives. Commit real returns under local Git metadata before notification; a parent indexes the child snapshot without writing it.

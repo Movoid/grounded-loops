@@ -1,0 +1,65 @@
+"""Exercise independently held, agreeing and contested observations of one material check."""
+import tempfile
+import unittest
+from pathlib import Path
+
+import yaml
+from test_loop_wire import VECTORS, Packet, gate, load
+from worked_review_deliveries import retained_worked_deliveries
+
+
+def make_cases(root):
+    packet = Packet(root)
+    def save(name, data):
+        (root / name).write_text(yaml.safe_dump(data, sort_keys=False))
+        return packet.ref(name)
+
+    history = load(root / 'inventory-omitted-gap.yaml')
+    gap = load(root / 'gap-result.yaml')['value']['material_gaps'][0]
+    receipt = packet.ref('gap-return.yaml')
+    owner = history['accounting']
+    judge = 'method reader'
+    history['gap_judges'] = [dict(gap=gap, judge=judge, assurance=gap['assurance'], source=owner['source'])]
+    def row(name, supported, unresolved, **changes):
+        observation = dict(gap=gap, original_receipt=receipt, judge=judge, supported=supported,
+                           unresolved=unresolved, evidence=[packet.ref('observations.txt')])
+        observation.update(changes)
+        return dict(original_receipt=receipt, gap=gap, as_of=owner['as_of'], owner=owner['owner'],
+                    judge=judge, observation=save(name, observation))
+
+    yes = row('observation-1.yaml', True, [])
+    no = row('observation-2.yaml', False, ['method check remains unresolved'])
+    partial = row('observation-3.yaml', True, ['reading incomplete'])
+    unlinked = dict(no, original_receipt=packet.ref('pass-return.yaml'))
+    unappointed = dict(no, judge='unappointed')
+    gate_doc = load(root / 'projection-omitted-gap.yaml')
+    observed_names = ['issued','received','expected_assignments','received_execution_observations','coverage_observations']
+    gate_doc['observed'] = [dict(zip(['call','receipt','assignment','execution','coverage'], row)) for row in zip(*(history[name] for name in observed_names))]
+    gate_doc.update(state='passed', gaps=[])
+    gr = save('proposed-gate.yaml', gate_doc)
+    cases = [[yes], [no], [yes, no], [no, yes], [], [yes, yes], [unlinked, yes], [yes, unappointed], [partial, yes], [dict(yes, observation=dict(path='not-present.yaml', sha256='0'*64)), yes]]
+    return [(gr, save('owner-%02d.yaml' % index, dict(history, gap_resolutions=rows))) for index, rows in enumerate(cases)]
+
+
+class GapObservationTest(unittest.TestCase):
+    def test_resolution_requires_all_applicable_observations_to_agree(self):
+        import shutil
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work) / 'packet'
+            shutil.copytree(VECTORS, root)
+            packet = Packet(root)
+            cases = make_cases(root)
+            extra = retained_worked_deliveries(root, 'pass', 'gap')
+            self.assertEqual(gate(packet, *cases[0])['state'], 'unknown')
+            for index, ((gr, hr), wanted) in enumerate(zip(cases, ('passed','unknown','unknown','unknown','unknown','passed','passed','passed','unknown','unknown'))):
+                with self.subTest(index=index):
+                    actual = gate(packet, gr, hr, [extra])
+                    self.assertEqual(actual['state'], wanted)
+                    self.assertEqual(actual['projection_mismatch'], wanted != 'passed')
+                    self.assertEqual([g.get('id') for g in actual['gaps'] if g.get('id')], [] if wanted == 'passed' else ['verify-fallback'])
+                    self.assertEqual({d['verdict'] for d in actual['decisions']}, {'Pass','InsufficientEvidence'})
+            # A separately retained owner record counts even if the proposed history omitted it.
+            for first, other in ((0,1),(1,0)):
+                result = gate(packet, cases[first][0], cases[first][1], [cases[other][1], extra])
+                self.assertEqual(result['state'], 'unknown')
+                self.assertEqual(result['gaps'][0]['id'], 'verify-fallback')

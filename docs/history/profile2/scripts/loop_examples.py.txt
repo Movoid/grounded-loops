@@ -1,0 +1,39 @@
+"""Validate only explicitly marked operational examples; never guess from YAML keys."""
+import re
+import yaml
+from check_entry import Invalid, Loader, document
+from loop_wire import Install, Packet, call, ident, require, returned
+from loop_route import template
+
+
+def inspect_examples(source, directory, install):
+    packet=Packet(directory);installation=Install(install);lookup=installation.get; count=0
+    for token in document(source):
+        mark=token.info.strip() if token.type=='fence' else ''
+        if mark not in ('yaml loop-record','yaml loop-records'):continue
+        try:
+            data=yaml.load(token.content,Loader=Loader);rows=([data] if mark.endswith('record') else data.get('records',data) if isinstance(data,dict) else data);require(isinstance(rows,list) and rows,'expected nonempty records'); issued={}; expecting={}; matched=set()
+            for item in rows:
+                require(isinstance(item,dict),'expected record mapping');record=item
+                if 'record' in item:
+                    require(set(item)<={'record','expected_missing'},'unknown record index field');record=yaml.load(packet.raw(item['record']).decode(),Loader=Loader)
+                k=record['kind'];count+=1
+                if k=='route':template(packet,record,lookup);continue
+                key=ident(record)
+                if k=='call':
+                    installation.check_readings(packet,record)
+                    require(key not in issued,'duplicate example call');miss=call(packet,record,lookup(key[-1]),True);require(miss==sorted(item.get('expected_missing',[])),'unexpected missing example argument: '+str(miss));issued[key]=record
+                    if miss:expecting[key]=miss
+                elif k=='return':
+                    require(key in issued,'example return has no matching call');returned(packet,issued[key],record,lookup(key[-1]));matched.add(key)
+                else:raise Invalid('unsupported marked record: '+str(k))
+            require(set(expecting)<=matched,'expected missing-input checkpoint not observed')
+        except (ValueError,KeyError,TypeError,yaml.YAMLError) as err:raise Invalid(f'marked example at line {token.map[0]+1}: {err}') from err
+    return count
+
+
+def optional_coupling(source,operators):
+    # Domain language (e.g. review, delivery) is not a dependency. Only concrete entry,
+    # mode, or named dependency syntax can mechanically establish such a reference.
+    ids='|'.join(re.escape(k) for k in sorted(operators-{'orchestration'}));pat=rf'(?:\boperators/({ids})(?=/|\b)|\b({ids})#[\w-]+|\bloop:({ids})(?:\b|#))'
+    return [f'line {i}: {m.group()}' for i,l in enumerate(source.splitlines(),1) for m in re.finditer(pat,l)] if ids else []

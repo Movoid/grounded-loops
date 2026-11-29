@@ -1,0 +1,7 @@
+{
+  "source_commit": "39456063bf2aa9950713e6c19dc5dae798d4e840",
+  "source_manifest": "openspec/changes/reorchestrate-state-only-loops/execution/W-legacy-migration/baseline.json",
+  "source_manifest_sha256": "e11f77cd3d6f201d2680b85b9f2b36aa30f123d883676747e8851d84fd364b07",
+  "maintained_manifest": "tests/fixtures/state-migration/baseline.json",
+  "transformation": "byte-for-byte copy; archive paths and identities unchanged"
+}

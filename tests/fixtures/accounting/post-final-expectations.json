@@ -1,0 +1,9 @@
+{
+  "source": "847dba720ff2105171e0deaffd3e741a794e7a61:openspec/changes/research-state-only-protocol/unified-catalog-candidate.md section 4 lines 202-217",
+  "unknown": {"settlements": [null, null, null], "lo": 0, "hi": 3, "result_error": "PENDING", "termination": false},
+  "partial": {"settlements": ["add", null, "add"], "lo": 1, "hi": 3, "result_error": "PENDING", "termination": false},
+  "definite": {"settlements": ["add", "add", "add"], "lo": 3, "hi": 3, "result_error": "TERMINATION_REQUIRED", "termination": true},
+  "reset": {"settlements": [null, "reset", null], "lo": 0, "hi": 1, "result_error": null, "termination": false},
+  "short": {"settlements": [null, null], "lo": 0, "hi": 2, "result_error": null, "termination": false},
+  "omit": {"settlements": [null, null, null, "omit"], "lo": 0, "hi": 3, "result_error": "PENDING", "termination": false}
+}

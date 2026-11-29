@@ -1,0 +1,302 @@
+"""Adversarial public contract tests: exercise the same saved artifacts under distinct bindings."""
+import copy
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+import yaml
+
+REPO=Path(__file__).resolve().parents[1]; PACKAGE=REPO/'skills/composable-loops'; SCRIPTS=PACKAGE/'scripts'
+sys.dont_write_bytecode=True;sys.path.insert(0,str(SCRIPTS))
+from check_entry import Invalid, public_entry
+from loop_evidence import condition,effect,gate,roles
+from loop_examples import inspect_examples,optional_coupling
+from loop_markdown import headings
+from loop_route import Bindings,template
+from loop_wire import Blocked,Install,Packet,call,equal,returned,strict_value
+from profile2 import body
+from check_loop import deps
+from worked_review_deliveries import retained_worked_deliveries
+
+# The frozen interoperability suite is an explicit comparison corpus, not an installed dependency.
+VECTORS=next((p for p in (REPO/'openspec/changes').rglob('wire-cases') if (p/'condition-cases.yaml').is_file()),None)
+
+def load(p):return yaml.safe_load(p.read_text())
+
+class WireVectors(unittest.TestCase):
+    def setUp(self):
+        self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup);self.base=Path(self.tmp.name);self.root=self.base/'observations';shutil.copytree(VECTORS,self.root);self.p=Packet(self.root);self.ref=self.p.ref
+    def save(self,k,v):
+        (self.root/k).write_text(yaml.safe_dump(v,sort_keys=False));return self.ref(k)
+    def test_scoped_conditions_and_physical_dependencies(self):
+        inst=self.base/'install';d=inst/'operators/probe';d.mkdir(parents=True);(d/'SKILL.md').write_bytes((self.root/'condition-interface.yaml').read_bytes());ins=Install(inst)
+        for case in load(self.root/'condition-cases.yaml')['cases']:
+            with self.subTest(case=case['case']):
+                args=[case[k] for k in ['subject','designation','independently_supplied_boundary']];guard=case['case'].startswith('branch');state=condition(self.p,*args,'complex-method','compare' if guard else None);self.assertEqual(state,case['expected'])
+                if not guard:
+                    q=self.p.doc(args[0],'call');m=load(self.root/'condition-interface.yaml')[q['mode']];facts={'call':args[0],'conditions':{'complex-method':{'declaration':args[1],'boundary':args[2]}}};actual=[r['state'] for r in deps(self.p,ins,m,q,facts)];self.assertEqual(actual,['inactive','inactive'] if state=='false' else ['blocked','fallback'])
+    def test_relocated_reading_requires_the_selected_source(self):
+        root = self.base / 'install'
+        selected = root / 'operators/probe'
+        selected.mkdir(parents=True)
+        (selected/'SKILL.md').write_bytes((self.root/'condition-interface.yaml').read_bytes())
+        correct = self.save('transport.yaml', {'policy': 'count ready'})
+        other = self.save('other-policy.yaml', {'policy': 'count held'})
+        source = self.save('owner-source.yaml', {'policy': 'count ready'})
+        install = Install(root)
+        use = 'file:$method'
+        actual = 'file:policy.yaml'
+        binding = dict(use=actual, file=other)
+        facts = dict(bindings={use: binding})
+        def state(strength):
+            return deps(self.p, install, {'needs': {strength: [use]}}, {'mode':'probe#observe'}, facts)[0]['state']
+        self.assertEqual(state('required'), 'blocked')
+        self.assertEqual(state('optional'), 'fallback')
+        facts['reading_sources'] = {use: dict(use=actual, file=source)}
+        self.assertEqual(state('required'), 'blocked')
+        binding['file'] = correct
+        self.assertEqual(state('required'), 'available')
+        facts['reading_sources'][use]['use'] = 'file:another.yaml'
+        self.assertEqual(state('required'), 'blocked')
+        facts.pop('reading_sources')
+        (selected/'policy.yaml').write_bytes(self.p.raw(correct))
+        self.assertEqual(state('required'), 'available')
+        binding['file'] = other
+        self.assertEqual(state('required'), 'blocked')
+
+    def test_owner_inventory_and_requalification(self):
+        extra = retained_worked_deliveries(self.root, 'pass', 'adverse', 'gap')
+        for case in load(self.root/'reduction-cases.yaml')['gate_histories']:
+            with self.subTest(case=case['case']):
+                args = self.p, case['presentation'], case['owner_history']
+                self.assertEqual(gate(*args)['state'], 'pending' if case['case']=='only-unanswered' else 'unknown')
+                self.assertEqual(gate(*args, [extra])['state'], case['expected_state'])
+        for case in load(self.root/'gate-reuse-cases.yaml')['cases']:
+            with self.subTest(case=case['case']):
+                args = self.p, case['current_gate'], case['independently_received_history']
+                old = 'unknown' if case['expected']=='eligible' else case['expected']
+                self.assertEqual(gate(*args)['decisions'][0]['qualification'], old)
+                self.assertEqual(gate(*args, [extra])['decisions'][0]['qualification'], case['expected'])
+        b=load(self.root/'coverage-pass.yaml');root=b['tree'][0];child=copy.deepcopy(root);child.update(context='delegate',parent=root['context'],executor_ref='S',forbidden_exposure=['author notes']);root['children']=['delegate'];b['tree']+=[child];b['expected_contexts']+=['delegate'];cr=self.save('child.yaml',b);h=load(self.root/'owner-history-pass.yaml');h['coverage_observations']=[cr];state=gate(self.p,self.ref('gate-pass.yaml'),self.save('child-history.yaml',h));self.assertEqual(state['decisions'][0]['qualification'],'ineligible')
+    def test_gap_closes_only_on_identified_check(self):
+        extra = retained_worked_deliveries(self.root, 'pass', 'gap')
+        h=load(self.root/'inventory-omitted-gap.yaml');gap=load(self.root/'gap-result.yaml')['value']['material_gaps'][0];rr=self.ref('gap-return.yaml');a=h['accounting']; src=self.ref('history-owner.txt');h['gap_judges']=[dict(gap=gap,judge='method reader',assurance=gap['assurance'],source=src)];o=dict(gap=gap,original_receipt=rr,judge='method reader',supported=True,unresolved=[],evidence=[self.ref('observations.txt')]);f=dict(original_receipt=rr,gap=gap,as_of=a['as_of'],owner=a['owner'],judge='method reader',observation=self.save('check.yaml',o));h['gap_resolutions']=[f];gr=self.ref('projection-omitted-gap.yaml');self.assertEqual(gate(self.p,gr,self.save('positive.yaml',h),[extra])['state'],'passed');f['judge']='unappointed';self.assertEqual(gate(self.p,gr,self.save('wrong.yaml',h),[extra])['state'],'unknown')
+    def test_role_and_protocol_discriminators(self):
+        for c in load(self.root/'role-facts.yaml')['actual_role_cases']:
+            self.assertEqual(roles(self.p,c['call'],c['receipt'],c['owner_observation'],self.ref('internal-role-interface.yaml')),c['expected'])
+        for name in ('wrong-kind','unknown-profile','untagged'):
+            with self.assertRaises(Invalid):self.p.doc(self.ref('malformed-assignment-'+name+'.yaml'),'review_assignment')
+            self.p.subject(self.ref('malformed-assignment-'+name+'.yaml'),'artifact')
+        self.assertNotEqual(self.p.subject(self.ref('sample.txt'))[0],'call')
+    def test_host_and_internal_actor_have_separate_qualifications(self):
+        iface=load(self.root/'internal-role-interface.yaml'); iface['eligibility']={'all':[{'op':'fresh_context','target':{'decision':'this_review'}}]};ir=self.save('host-minimum.yaml',iface)
+        host=self.ref('consult-call.yaml'); row=load(self.root/'role-owner.yaml');row['interface']=ir;scope=row['scope'];receipt=self.ref('role-return-qualified.yaml');scope['host_context']='D.first'
+        def classify():return roles(self.p,host,receipt,self.save('host-owner.yaml',row),ir)
+        self.assertEqual(classify(),'unknown')
+        proof=dict(call=host,receipt=receipt,interface=ir,executor_ref='D',context='D.first',source=self.ref('history-owner.txt'),fresh=True);scope['host_qualification']=proof
+        self.assertEqual(classify(),'eligible'); proof['fresh']=False;self.assertEqual(classify(),'ineligible');proof['fresh']=True
+        proof['executor_ref']='human-P';self.assertEqual(classify(),'unknown');proof['executor_ref']='D';proof['receipt']=self.ref('role-return-wrong.yaml');self.assertEqual(classify(),'unknown')
+        # Even a demonstrably fresh host cannot qualify a Plan occurrence assigned to itself.
+        row=load(self.root/'role-owner-same.yaml');row['interface']=ir;scope=row['scope'];receipt=self.ref('role-return-same.yaml');scope.update(host_context='D.first',host_qualification=dict(proof,receipt=receipt));self.assertEqual(classify(),'ineligible')
+
+    def test_child_role_requires_the_selected_pair_and_product(self):
+        child=load(self.root/'observe-call.yaml');child['origin']['parent']='inv-consult'
+        cr=self.save('child-call.yaml',child); child_return=self.ref('observe-return.yaml')
+        product=load(self.root/'observe-return.yaml')['result']; obs=load(self.root/'observed-internal-plan.yaml')
+        obs.update(role_binding='child',child_call=cr,child_receipt=child_return,inputs=list(child['args'].values()),product=product)
+        owner=load(self.root/'role-owner.yaml'); index=load(self.root/'role-run-qualified.yaml'); host=load(self.root/'role-return-qualified.yaml')
+        ex=self.save('child-execution.yaml',obs);owner['source_observations']=[ex]
+        row=dict(obs,execution_source=ex);index['occurrences']=[row];host['evidence']=[self.save('child-index.yaml',index)]
+        selected={k:obs[k] for k in ('key','executor_ref','context_ref','child_call','child_receipt')}
+        selected.update(source=self.ref('history-owner.txt'),args=child['args'],origin=child['origin']);owner['scope']['child_bindings']=[selected]
+        host_return=self.save('host-return.yaml',host)
+        def check():return roles(self.p,self.ref('consult-call.yaml'),host_return,self.save('child-role-owner.yaml',owner),self.ref('internal-role-interface.yaml'))
+        self.assertEqual(check(),'eligible');selected['child_receipt']=self.ref('other-return.yaml');self.assertEqual(check(),'unknown')
+
+    def test_shipped_engineering_plan_flows_into_change_as_a_file(self):
+        ins=Install(PACKAGE);goal={'file':self.ref('goal.txt')};baseline={'file':self.ref('sample.txt')}
+        r={'profile':2,'kind':'route','invocation':'project','mode':'orchestration#outcome','revision':'one','why':'specify then change','stop':'reviewed candidate','steps':[]}
+        for name,mode,after in [('plan','reviewed-plan',[]),('implement','reviewed-change',['plan'])]:
+            args={'goal':goal,'baseline':baseline}
+            if after:args['accepted_plan']={'output':['plan','plan_file']}
+            r['steps'].append(dict(id=name,after=after,action=dict(mode='delivery#'+mode,args=args)))
+        self.assertEqual(template(self.p,r,ins.get),['plan','implement']);args['accepted_plan']={'output':['plan','value']}
+        with self.assertRaisesRegex(Invalid,'incompatible carriers'):template(self.p,r,ins.get)
+
+    def test_selected_upstream_not_similar_values(self):
+        modes=load(self.root/'mode-interface.yaml');modes['compose#run']={'in':{}};it=self.ref('mode-interface.yaml')
+        for c in load(self.root/'carry-cases.yaml')['cases']:
+            with self.subTest(case=c['case']):
+                q=self.p.doc(c['proposed_consumer'],'call'); b=Bindings(self.p,c['current_route'],c['selection'],modes.__getitem__,it)
+                if c['expected']=='bound':self.assertIn('count',b.bind(q['origin']['step'],q))
+                else:
+                    with self.assertRaises(Blocked):b.bind(q['origin']['step'],q)
+        b=Bindings(self.p,self.ref('binding-route.yaml'),self.ref('selection.yaml'),modes.__getitem__,it)
+        with self.assertRaisesRegex(Invalid,'wrong selected producer provenance'):b.bind('summarize',self.p.doc(self.ref('wrong-source-call.yaml'),'call'))
+    def test_effect_scope_independent_of_updates(self):
+        for name,expected in [('initial','admit'),('unrelated','admit'),('withdrawn','stop'),('uncertain','unknown')]:
+            b=load(self.root/('authority-'+name+'.yaml'));s=dict(b);s.update(boundary_source=b['source'],grant=self.ref('sample-grant.yaml'),scope_disposition='within',source=self.ref('history-owner.txt'));q=self.ref('bound-authority-call.yaml');args=[self.p,q,self.ref('authority-'+name+'.yaml'),self.ref('sample-grant.yaml'),self.ref('observed-resource.yaml'),'append','sample-allocation-one','W'];result=effect(*args,self.save('scoped.yaml',s));self.assertEqual(result['state'],expected);self.assertEqual(len(result['prior_effects']),1);self.assertNotEqual(effect(*args)['state'],'admit');s['next_bounded_effect']=1;self.assertNotEqual(effect(*args,self.save('wrong.yaml',s))['state'],'admit')
+    def test_stale_local_resource_cannot_reuse_unchanged_grant(self):
+        # Same issued call, grant, boundary, asserted scope and target name in both queries.
+        name='sample-allocation-one'; target=self.root/name; target.write_text('generation one')
+        mapping=load(self.root/'observed-resource.yaml');mapping['artifact']=self.ref(name)
+        mr=self.save('physical.yaml',mapping);boundary=load(self.root/'authority-initial.yaml');boundary['actual_mapping']=mr
+        br=self.save('initial-local.yaml',boundary);gr=self.ref('sample-grant.yaml')
+        scope=self.save('owner-proof.yaml',dict(boundary,boundary_source=boundary['source'],grant=gr,scope_disposition='within',source=self.ref('history-owner.txt')))
+        args=(self.p,self.ref('bound-authority-call.yaml'),br,gr,mr,'append',name,'W',scope)
+        self.assertEqual(effect(*args)['state'],'admit');target.write_text('generation two')
+        self.assertEqual(effect(*args)['state'],'unknown')
+
+    def test_effect_attribution_must_be_available_and_selected(self):
+        q = self.ref('bound-authority-call.yaml')
+        gr = self.ref('sample-grant.yaml')
+        mr = self.ref('observed-resource.yaml')
+        b = load(self.root/'authority-initial.yaml')
+        trusted = self.ref('history-owner.txt')
+        missing = dict(trusted, path='absent.txt')
+        b['source'] = trusted
+        proof = self.save('scope.yaml', dict(b, grant=gr, scope_disposition='within'))
+        def decide():
+            return effect(self.p, q, self.save('actual-boundary.yaml', b), gr, mr,
+                          'append', 'sample-allocation-one', 'W', proof)['state']
+        self.assertEqual(decide(), 'admit')
+        for source in (missing, self.ref('sample.txt'), 'uncorroborated description'):
+            b['source'] = source
+            self.assertEqual(decide(), 'unknown')
+        b['source'] = trusted
+        update = load(self.root/'update-withdraw.yaml')
+        update['source'] = missing
+        b['delivered_updates'] = [self.save('update-bad.yaml', update)]
+        self.assertEqual(decide(), 'unknown')
+        update['source'] = trusted
+        b['delivered_updates'].append(self.save('update-known.yaml', update))
+        self.assertEqual(decide(), 'stop')
+
+    def test_transfer_without_composer_uses_current_entry_and_shared_read(self):
+        installation = self.base/'install'
+        for name in ('references', 'operators/investigation'):
+            shutil.copytree(PACKAGE/name, installation/name)
+        shutil.copyfile(PACKAGE/'SKILL.md', installation/'SKILL.md')
+        entry = installation/'operators/investigation/SKILL.md'
+        shutil.copyfile(entry, self.root/'issued-entry.md')
+        declared = self.ref('issued-entry.md')
+        mode = 'investigation#finding'
+        material = self.ref('sample.txt')
+        q = dict(profile=2, kind='call', invocation='finding', id='finding-transfer',
+                 mode=mode, args=dict.fromkeys(('question','baseline','criterion'), material),
+                 read=['SKILL.md', declared], context={'condition_material':{'context':material}},
+                 expect='Scoped finding')
+        original = self.save('transfer-call.yaml', q)
+        facts = {'call':original, 'conditions':{}}
+        installed = Install(installation)
+        signature = installed.get(mode)
+        self.assertFalse((installation/'operators/orchestration').exists())
+        for cid, decl in signature['conditions'].items():
+            key = dict(declaration=declared, condition=cid, use={'dependency_activation':mode},
+                       identity={k:q[k] for k in ('invocation','id','mode')},
+                       subjects=dict.fromkeys(decl['material'], material))
+            fact = dict(profile=2, kind='condition_observation',key=key, owner='operator',
+                        decision=cid=='transfer', as_of='inspection', evidence=material)
+            refs = [self.save(cid+'-observation.yaml', fact)]
+            refs.append(self.save(cid+'-foreign.yaml', dict(fact, owner='other')))
+            boundary = dict(profile=2,kind='condition_boundary', expected=key, owner='operator',
+                            owner_role=decl['owner_role'], as_of='inspection', source=material,
+                            coverage='complete_for_this_handoff', observed=refs)
+            facts['conditions'][cid] = dict(declaration=declared, boundary=self.save(cid+'-boundary.yaml', boundary))
+        def inspect():
+            current = Install(installation)
+            return deps(self.p, current, current.get(mode), q, facts)
+        rows = inspect()
+        self.assertTrue(all(r['state'] in ('available','inactive') for r in rows))
+        self.assertEqual([r['use'] for r in rows if r['state']=='available'],
+                         ['file:../../references/call-contract.md#continue-transfer-or-retry'])
+        self.assertTrue(all('foreign' in r['diagnostics'][0]['record']['path'] for r in rows))
+        entry.write_text(entry.read_text().replace('return Finding with observations', 'return Finding with accurate observations'))
+        self.assertNotEqual(entry.read_bytes(), self.p.raw(declared))
+        self.assertTrue(all(r['state']=='blocked' for r in inspect()))
+
+    def test_manifest_relocation_and_escape(self):
+        r=self.save('nested.yaml',dict(profile=2,kind='manifest',members=dict(text=dict(interpretation='artifact',ref=self.ref('sample.txt')))));orig=self.p.subject(r,'manifest');copyroot=self.base/'elsewhere';shutil.copytree(self.root,copyroot);self.assertEqual(Packet(copyroot).subject(r,'manifest'),orig);(copyroot/'sample.txt').write_text('changed');
+        with self.assertRaisesRegex(Invalid,'digest mismatch'):Packet(copyroot).subject(r,'manifest')
+        (self.root/'escape').symlink_to(self.base/'other');(self.base/'other').write_text('x');
+        with self.assertRaises(Invalid):self.p.path('escape')
+    def test_rehashed_manifest_member_and_gate_subject(self):
+        def subject(member, kind):
+            m=self.save('member.yaml',member)
+            return self.save('checked-manifest.yaml',dict(profile=2,kind='manifest',members={
+                'observation':dict(interpretation=kind,ref=m)}))
+        valid=dict(profile=2,kind='result',variant='Example',value=0)
+        for value in (0, False, None, ''):
+            self.assertEqual(self.p.subject(subject(dict(valid,value=value),'result'),'manifest')[0],'manifest')
+        no_value={k:v for k,v in valid.items() if k!='value'}
+        r=subject(no_value,'result')
+        def cli(*args):
+            run=subprocess.run([sys.executable,'-B',str(SCRIPTS/'check_loop.py'),'--packet',str(self.root),*args],capture_output=True,text=True)
+            return run.returncode,json.loads(run.stdout)
+        code,obj=cli('chain','manifest',r['path']);self.assertEqual(code,1);self.assertIn('variant and value',obj['diagnostics'][0]['next'])
+        original=load(self.root/'gate-pass.yaml');original['input_roles']={'evidence':'manifest'}
+        original['required_inputs']['evidence']=r;self.save('g.yaml',original)
+        code,obj=cli('chain','gate','g.yaml','owner-history-pass.yaml');self.assertEqual(code,1);self.assertIn('variant and value',obj['diagnostics'][0]['next'])
+        self.assertEqual(cli('chain','manifest',subject(no_value,'artifact')['path'])[0],0)
+        self.assertEqual(cli('chain','manifest',subject(dict(valid,kind='call'),'result')['path'])[0],1)
+
+    def test_manifest_protocol_kinds_have_content(self):
+        from loop_shapes import FIELDS
+        for kind in {*FIELDS,'result','call','return','route'}:
+            with self.subTest(kind=kind):
+                bare=self.save('bare.yaml',dict(profile=2,kind=kind))
+                with self.assertRaises((Invalid,KeyError)):
+                    self.p.args_subject({'a':bare},{'a':kind})
+                self.assertEqual(self.p.args_subject({'a':bare})['a'][0],'artifact')
+
+    def test_result_is_not_permission_or_fallback(self):
+        q=self.p.doc(self.ref('observe-call.yaml'),'call');m=load(self.root/'mode-interface.yaml')[q['mode']];z=self.p.doc(self.ref('observe-return.yaml'),'return');self.assertEqual(returned(self.p,q,z,m)['value']['count'],0);self.assertFalse(equal(0,False));self.assertEqual(strict_value(b'null'),None);z['id']='foreign';
+        with self.assertRaisesRegex(Invalid,'identity mismatch'):returned(self.p,q,z,m)
+
+    def test_receipt_format_precedes_business_recovery(self):
+        q=self.p.doc(self.ref('observe-call.yaml'),'call')
+        q['args']={}
+        mode=load(self.root/'mode-interface.yaml')[q['mode']]
+        z=self.p.doc(self.ref('observe-return.yaml'),'return')
+        with self.assertRaisesRegex(Blocked,'unbound required argument'):
+            returned(self.p,q,z,mode)
+        with self.assertRaisesRegex(Invalid,'expected profile 2 result') as wrong_kind:
+            returned(self.p,q,dict(z,result=self.ref('sample-grant.yaml')),mode)
+        self.assertNotIsInstance(wrong_kind.exception,Blocked)
+        with self.assertRaisesRegex(Invalid,'invalid review claim') as bad_claim:
+            returned(self.p,q,dict(z,reviews=[0]),mode)
+        self.assertNotIsInstance(bad_claim.exception,Blocked)
+        checkpoint=dict(z,status='checkpoint',reason='Missing sample',result=None,
+                        open=[{'missing':'sample','owner':'caller','next':'Supply the sample file'}])
+        self.assertIsNone(returned(self.p,q,checkpoint,mode))
+
+class Docs(unittest.TestCase):
+    def test_real_heading_not_similar_markup(self):
+        self.assertEqual(headings('# 前言!\n## A\n### A\n<a id="secret"></a>\n~~~text\n# fake\n~~~\n'),{'前言','a','a-1'});self.assertNotIn('L12',headings('# Real\n'))
+    def test_marked_examples_but_not_ordinary_data(self):
+        root=PACKAGE/'operators/spec-review/references';doc=(root/'cold-call.md').read_text();self.assertEqual(inspect_examples(doc,root,PACKAGE),6);bad='~~~yaml loop-records\n- {profile: 2, kind: return, mode: bad#one, invocation: z, id: z}\n~~~\n';self.assertRaises(Invalid,inspect_examples,bad,root,PACKAGE);self.assertEqual(inspect_examples(bad.replace('yaml loop-records','yaml'),root,PACKAGE),0);self.assertEqual(optional_coupling('ordinary delivery; operators/*/SKILL.md',{'delivery'}),[]);self.assertTrue(optional_coupling('use delivery#reviewed-plan',{'delivery'}))
+    def test_required_readings_on_both_direct_endpoints(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name)
+        shutil.copytree(PACKAGE/'operators/spec-review/references/cold-packet', root/'cold-packet')
+        original = load(root/'cold-packet/a-call.yaml')
+        expected = original['read']
+        for readings, accepted in [(expected, True), ([], False), (expected[::-1], False),
+                                   (['missing.md', expected[1]], False), (expected+['missing.md'], False)]:
+            (root/'issued.yaml').write_text(yaml.safe_dump(dict(original, read=readings)))
+            for args in (['call','issued.yaml'], ['return','issued.yaml','cold-packet/a-return.yaml']):
+                with self.subTest(readings=readings, command=args[0]):
+                    proc = subprocess.run([sys.executable,'-B',str(SCRIPTS/'check_loop.py'),
+                        '--install',str(PACKAGE),'--packet',str(root),*args],capture_output=True,text=True)
+                    self.assertEqual(proc.returncode == 0, accepted, proc.stdout)
+                    self.assertEqual(json.loads(proc.stdout)['ok'], accepted)
+
+    def test_extract_actual_body_and_legacy_limit(self):
+        root=PACKAGE/'operators/do-sth';src=(root/'SKILL.md').read_text();mode=public_entry(src,'do-sth')['perform'];orig=body(src,mode['procedure']);self.assertNotIn('## Guidance',orig);self.assertEqual(body(src+'\n~~~text\n## Procedures\n### run\n~~~\n','run'),orig);self.assertRaises(Invalid,body,src.replace('### run','### lost'),'run');self.assertRaises(Invalid,body,src+'\n### run\n~~~procedure\noops\n~~~\n','run')
+
+if __name__=='__main__':unittest.main()

@@ -1,0 +1,101 @@
+"""Same issued decision, different contributor attestations and separately bound policy operands."""
+import copy
+import json
+import sys
+import shutil
+import tempfile
+import unittest
+from pathlib import Path
+
+import yaml
+
+SCRIPTS=Path(__file__).resolve().parents[1]/'skills/composable-loops/scripts'
+sys.path.insert(0,str(SCRIPTS))
+from loop_wire import Packet
+from loop_evidence import gate
+from worked_review_deliveries import retained_worked_deliveries
+
+VECTORS=Path(__file__).resolve().parents[1]/'openspec/changes/compose-verifiable-loops/wire-cases'
+
+
+def controls(root):
+    shutil.copytree(VECTORS,root); p=Packet(root); rows={}
+    def read(n):return yaml.safe_load((root/n).read_text())
+    def put(n,d):
+        (root/n).write_text(json.dumps(d,sort_keys=True));return p.ref(n)
+    for name in ('original','parent-only','unaccounted-child','different-context','wrong-actor','missing-source','valid-child','child-author','unlisted-execution','named-author','named-verifier','named-unknown','named-incomplete','original-only-denies','current-only-denies','original-target-changed','empty-additional','freshness-strengthened'):
+        a=read('assignment-pass.yaml'); x=read('execution-pass.yaml'); c=read('coverage-pass.yaml'); h=read('owner-history-pass.yaml'); t=read('targets-gate-pass.yaml'); g=read('gate-pass.yaml'); n=c['tree'][0]; observed=g['observed'][0]; xr=p.ref('execution-pass.yaml'); children=[]
+        if name in ('parent-only','unaccounted-child','different-context','wrong-actor','missing-source','valid-child','child-author','unlisted-execution'):
+            ctx=a['context_ref']; who='P' if name=='child-author' else 'Q'; key='delegate-context';x['exposure']['children']=[key];xr=put(name+'-exec.yaml',x);n['children']=[key];c['expected_contexts'].append(key)
+            sub=copy.deepcopy(x);sub.update(parent_context=ctx,role='review_contributor',executor_ref=who,context_ref=key);sub['exposure'].update(context=key,children=[],disclosed=[]);sub['actual_view']=put(name+'-view.yaml',dict(profile=2,kind='public_review_input_set',members={}))
+            if name=='different-context':sub['context_ref']='somewhere-else'
+            if name=='wrong-actor':sub['executor_ref']='somebody-else'
+            if name=='missing-source':sub['source']=dict(path='absent',sha256='0'*64)
+            sr=put(name+'-child.yaml',sub);children=[] if name in ('parent-only','unaccounted-child') else [sr];child=dict(n,context=key,executor_ref=who,parent=ctx,children=[],actual_disclosures={},allowed_view=sub['actual_view'],execution_source=xr if name=='parent-only' else sr);c['tree'].append(child)
+            if name=='unlisted-execution':c['tree'].pop();c['expected_contexts'].pop();n['children']=[];x['exposure']['children']=[];xr=put(name+'-exec.yaml',x)
+        n['execution_source']=c['coverage_basis']=xr
+        if name.startswith(('named-','original-','current-','empty-','freshness-')):
+            def rules(role):return put(name+'-'+(role or 'empty')+'.yaml',dict(kind='gate_policy',profile=2,gate_minimum={'all':[] if not role else [dict(op='different_executor',target=dict(producer_role=role))]}))
+            def binding(*actors):return dict(executors=list(actors),coverage='complete_for_this_subject')
+            a['producer_roles']={'author':binding('P'),'verifier':binding('R')};t['producer_roles']=copy.deepcopy(a['producer_roles']);a['policy']=rules('verifier' if name=='original-only-denies' else 'author'); role='verifier' if name in ('named-verifier','current-only-denies') else 'author';t['policy']=g['eligibility_minimum']=rules(None if name in ('original-only-denies','empty-additional') else role)
+            if name=='named-unknown':del t['producer_roles'][role]
+            if name=='named-incomplete':t['producer_roles'][role]['coverage']='incomplete'
+            if name=='original-target-changed':t['producer_roles'][role]=binding('R')
+            if name=='empty-additional':t['enclosing_executor']='R'
+            if name=='freshness-strengthened':t['view_policy']['requires_new_decision']=True
+        ar=put(name+'-assign.yaml',a); tr=put(name+'-target.yaml',t);cv=put(name+'-cov.yaml',c);h.update(expected_assignments=[ar],received_execution_observations=[xr,*children],coverage_observations=[cv],current_targets=tr); hr=put(name+'-hist.yaml',h);observed.update(assignment=ar,coverage=cv,execution=xr);g['owner_history']=hr;gr=put(name+'-gate.yaml',g);rows[name]=(gr,hr)
+    return rows
+
+
+class ReviewQualification(unittest.TestCase):
+    def test_gate_and_manifest_require_a_list_of_unresolved_checks(self):
+        from check_entry import Invalid
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / 'packet'
+            shutil.copytree(VECTORS, root)
+            packet = Packet(root)
+            def save(name, value):
+                (root / name).write_text(json.dumps(value))
+                return packet.ref(name)
+
+            coverage = packet.doc(packet.ref('coverage-pass.yaml'), 'review_coverage')
+            history = packet.doc(packet.ref('owner-history-pass.yaml'), 'gate_history')
+            declared = packet.doc(packet.ref('gate-pass.yaml'), 'gate')
+            gate_receipt = declared['observed'][0]['receipt']
+            for value in (False, None, '', {}):
+                with self.subTest(unresolved=value):
+                    observed = save('coverage.json', dict(coverage, unresolved=value))
+                    with self.assertRaisesRegex(Invalid, 'expected list: review_coverage.unresolved'):
+                        packet.subject(observed, 'review_coverage')
+                    hr = save('received.json', dict(history, coverage_observations=[observed]))
+                    declared['observed'][0]['coverage'] = observed
+                    state = gate(packet, save('gate.json', dict(declared, owner_history=hr)), hr)
+                    self.assertEqual(state['state'], 'unknown')
+                    self.assertEqual(state['decisions'], [{'id':packet.doc(gate_receipt,'return')['id'],
+                                                          'qualification':'unknown','verdict':'Pass'}])
+                    self.assertTrue(any(g.get('record') == observed for g in state['gaps']))
+
+    def test_missing_view_does_not_undo_observed_owner_overlap(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)/'packet';shutil.copytree(VECTORS,root);p=Packet(root)
+            g=p.doc(p.ref('gate-pass.yaml'),'gate');h=p.doc(p.ref('owner-history-pass.yaml'),'gate_history')
+            t=p.doc(h['current_targets'],'gate_targets')
+            t['view_policy']['permitted_at_original_decision']={'path':'missing.yaml','sha256':'0'*64}
+            def put(name,doc):
+                (root/name).write_text(json.dumps(doc));return p.ref(name)
+            for owner,expected in [('D','unknown'),('R','ineligible')]:
+                t['enclosing_executor']=owner;h['current_targets']=put('targets.yaml',t)
+                hr=put('actual-history.yaml',h);g['owner_history']=hr
+                self.assertEqual(gate(p,put('selected-gate.yaml',g),hr)['decisions'][0]['qualification'],expected)
+
+    def test_same_receipt_under_different_context_evidence_and_policies(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)/'packet'; cases=controls(root);p=Packet(root)
+            expected={'original':'eligible','parent-only':'unknown','unaccounted-child':'unknown','different-context':'unknown','wrong-actor':'unknown','missing-source':'unknown','valid-child':'eligible','child-author':'ineligible','unlisted-execution':'unknown','named-author':'eligible','named-verifier':'ineligible','named-unknown':'unknown','named-incomplete':'unknown','original-only-denies':'ineligible','current-only-denies':'ineligible','original-target-changed':'ineligible','empty-additional':'ineligible','freshness-strengthened':'ineligible'}
+            self.assertEqual(cases.keys(),expected.keys())
+            extra = retained_worked_deliveries(root, 'pass')
+            self.assertEqual(gate(p, *cases['original'])['decisions'][0]['qualification'], 'unknown')
+            for name,(gr,hr) in cases.items():
+                with self.subTest(case=name):
+                    decision=gate(p,gr,hr,[extra]);self.assertEqual(decision['decisions'][0]['qualification'],expected[name]);self.assertEqual(decision['state']=='passed',expected[name]=='eligible')

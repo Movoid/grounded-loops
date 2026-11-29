@@ -1,0 +1,57 @@
+catalog: loop-state/unified-draft-2
+kind: signature
+operator: unfamiliar-operator.v73
+core: &attachment
+  workspace: null
+  fullcommit: null
+  member: core.md
+  receivingrole: attachment
+semantics: *attachment
+modes:
+  - name: inspect-new-domain
+    args:
+      - name: count
+        required: true
+        carrier: value
+        type: &integer
+          kind: primitive
+          primitive: integer
+          ref: null
+          definition: null
+      - name: maybe
+        required: false
+        carrier: value
+        type: {kind: primitive, primitive: 'null', ref: null, definition: null}
+      - name: file
+        required: false
+        carrier: file
+        type: {kind: file-ref, primitive: null, ref: null, definition: null}
+      - name: structured
+        required: false
+        carrier: value
+        type:
+          kind: external
+          primitive: null
+          ref: {workspace: null, fullcommit: null, member: types.json, receivingrole: type.schema}
+          definition: Payload
+    variants: [success, adverse]
+    exports:
+      - name: total
+        variants: [success, adverse]
+        pointer: /result/~0~1count
+        carrier: value
+        type: *integer
+    conditions:
+      - name: owner-decides
+        materials: [count]
+        semantics: *attachment
+    dependencies:
+      - id: independent-review
+        strength: required
+        use: {kind: loop, name: unfamiliar-reviewer, mode: inspect, slot: null, ref: null}
+        activation: owner-decides
+      - id: optional-aid
+        strength: optional
+        use: {kind: skill, name: null, mode: null, slot: aid, ref: null}
+        activation: null
+    procedure: *attachment

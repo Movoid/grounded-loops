@@ -1,0 +1,56 @@
+{
+  "catalog": "loop-state/unified-draft-2",
+  "kind": "call",
+  "invocation": "plan-a",
+  "dispatch": "dispatch-a1",
+  "parent": null,
+  "continuation": null,
+  "binding": null,
+  "attachments": [
+    {
+      "role": "assignment",
+      "ref": {
+        "workspace": null,
+        "fullcommit": null,
+        "member": "skills/composable-loops/operators/spec-review/references/cold-packet/a-assignment.md",
+        "receivingrole": "attachment"
+      }
+    },
+    {
+      "role": "source",
+      "ref": {
+        "workspace": null,
+        "fullcommit": null,
+        "member": "skills/composable-loops/operators/spec-review/references/cold-packet/goal.txt",
+        "receivingrole": "attachment"
+      }
+    },
+    {
+      "role": "source",
+      "ref": {
+        "workspace": null,
+        "fullcommit": null,
+        "member": "skills/composable-loops/operators/spec-review/references/cold-packet/baseline.txt",
+        "receivingrole": "attachment"
+      }
+    },
+    {
+      "role": "source",
+      "ref": {
+        "workspace": null,
+        "fullcommit": null,
+        "member": "skills/composable-loops/operators/spec-review/references/cold-packet/proposal.txt",
+        "receivingrole": "attachment"
+      }
+    },
+    {
+      "role": "source",
+      "ref": {
+        "workspace": null,
+        "fullcommit": null,
+        "member": "skills/composable-loops/operators/spec-review/references/cold-packet/evidence.txt",
+        "receivingrole": "attachment"
+      }
+    }
+  ]
+}

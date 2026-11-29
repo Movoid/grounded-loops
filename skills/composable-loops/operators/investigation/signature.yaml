@@ -1,0 +1,176 @@
+catalog: loop-state/unified-draft-2
+kind: signature
+operator: investigation
+core:
+  workspace: null
+  fullcommit: null
+  member: skills/composable-loops/SKILL.md
+  receivingrole: attachment
+semantics:
+  workspace: null
+  fullcommit: null
+  member: skills/composable-loops/operators/investigation/semantics.md
+  receivingrole: attachment
+modes:
+- name: finding
+  args:
+  - name: question
+    required: true
+    carrier: file
+    type:
+      kind: file-ref
+      primitive: null
+      ref: null
+      definition: null
+  - name: baseline
+    required: true
+    carrier: file
+    type:
+      kind: file-ref
+      primitive: null
+      ref: null
+      definition: null
+  - name: criterion
+    required: true
+    carrier: file
+    type:
+      kind: file-ref
+      primitive: null
+      ref: null
+      definition: null
+  - name: context
+    required: false
+    carrier: file
+    type:
+      kind: file-ref
+      primitive: null
+      ref: null
+      definition: null
+  variants:
+  - Finding
+  exports:
+  - name: value
+    variants:
+    - Finding
+    pointer: /value
+    carrier: value
+    type:
+      kind: primitive
+      primitive: json
+      ref: null
+      definition: null
+  conditions:
+  - name: loop-implementation-review-finding
+    materials:
+    - question
+    - baseline
+    - criterion
+    - context
+    semantics:
+      workspace: null
+      fullcommit: null
+      member: skills/composable-loops/operators/investigation/semantics.md
+      receivingrole: attachment
+  - name: file-references-extended-investigation-md
+    materials:
+    - question
+    - baseline
+    - criterion
+    - context
+    semantics:
+      workspace: null
+      fullcommit: null
+      member: skills/composable-loops/operators/investigation/semantics.md
+      receivingrole: attachment
+  - name: file-method
+    materials:
+    - question
+    - baseline
+    - criterion
+    - context
+    semantics:
+      workspace: null
+      fullcommit: null
+      member: skills/composable-loops/operators/investigation/semantics.md
+      receivingrole: attachment
+  - name: file-reading
+    materials:
+    - question
+    - baseline
+    - criterion
+    - context
+    semantics:
+      workspace: null
+      fullcommit: null
+      member: skills/composable-loops/operators/investigation/semantics.md
+      receivingrole: attachment
+  - name: transfer
+    materials:
+    - question
+    - baseline
+    - criterion
+    - context
+    semantics:
+      workspace: null
+      fullcommit: null
+      member: skills/composable-loops/operators/investigation/semantics.md
+      receivingrole: attachment
+  dependencies:
+  - id: loop-implementation-review-finding
+    strength: required
+    use:
+      kind: loop
+      name: implementation-review
+      mode: finding
+      slot: null
+      ref: null
+    activation: loop-implementation-review-finding
+  - id: file-references-extended-investigation-md
+    strength: required
+    use:
+      kind: file
+      name: null
+      mode: null
+      slot: null
+      ref:
+        workspace: null
+        fullcommit: null
+        member: skills/composable-loops/operators/investigation/references/extended-investigation.md
+        receivingrole: attachment
+    activation: file-references-extended-investigation-md
+  - id: file-method
+    strength: required
+    use:
+      kind: file
+      name: null
+      mode: null
+      slot: method
+      ref: null
+    activation: file-method
+  - id: file-reading
+    strength: required
+    use:
+      kind: file
+      name: null
+      mode: null
+      slot: reading
+      ref: null
+    activation: file-reading
+  - id: transfer
+    strength: required
+    use:
+      kind: file
+      name: null
+      mode: null
+      slot: null
+      ref:
+        workspace: null
+        fullcommit: null
+        member: skills/composable-loops/references/call-contract.md
+        receivingrole: attachment
+    activation: transfer
+  procedure:
+    workspace: null
+    fullcommit: null
+    member: skills/composable-loops/operators/investigation/procedures/run.md
+    receivingrole: attachment
