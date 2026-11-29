@@ -1,8 +1,8 @@
 # Selected catalog
 
-The owning catalog is the **complete** [local appendix](../../specs/workspace-state-protocol/catalog.md),
+The owning catalog is the **complete** [local appendix](../../../specs/workspace-state-protocol/catalog.md),
 not a list of deltas or a menu of selectable fragments.
-[Byte/source provenance](../../specs/workspace-state-protocol/catalog-provenance.md)
+[Byte/source provenance](../../../specs/workspace-state-protocol/catalog-provenance.md)
 fixes the exact original member and commit.
 
 All eight deltas and consumers use this one catalog. Historical research

@@ -23,10 +23,10 @@ must not impersonate authority, actual source disclosure or whole acceptance.
 
 ## Scope and impact
 
-The [eight merged specs](../../specs/) contain 95 requirements: 45 replacements,
+The [eight merged specs](../../../specs/) contain 95 requirements: 45 replacements,
 38 additions and 12 unchanged requirements from the seven-capability baseline.
 The eight retained deltas state the selected changes. The complete selected
-catalog is [local and byte-pinned](../../specs/workspace-state-protocol/catalog-provenance.md).
+catalog is [local and byte-pinned](../../../specs/workspace-state-protocol/catalog-provenance.md).
 The [acceptance protocol](acceptance.md) directly retains the full inherited
 A/O/C/L/S controls and evidence-reuse obligations.
 

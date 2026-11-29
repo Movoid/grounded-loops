@@ -1,7 +1,7 @@
 # Acceptance and evidence responsibilities
 
 This is the retained acceptance protocol, not a report of newly performed trials.
-The eight [current specs](../../specs/) and the complete [selected catalog](../../specs/workspace-state-protocol/catalog.md)
+The eight [current specs](../../../specs/) and the complete [selected catalog](../../../specs/workspace-state-protocol/catalog.md)
 own current product semantics. [The normative inherited annex](acceptance-annex.md)
 incorporates every A0–A4, O1–O4, C1–C6, L1–L3 and S1–S6, interoperability,
 whole-candidate and evidence-reuse obligation directly; no removed change tree

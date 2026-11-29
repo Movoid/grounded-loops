@@ -8,7 +8,7 @@ Unmet trials remain blocked. Expected results cannot be copied from the candidat
 
 ## Interpretation and explicit succession
 
-The [current eight specs](../../specs/) and [selected catalog](../../specs/workspace-state-protocol/catalog.md)
+The [current eight specs](../../../specs/) and [selected catalog](../../../specs/workspace-state-protocol/catalog.md)
 govern current semantics. Legacy contract labels and example filenames below
 identify retained contrasts/evidence roles, not dependencies on removed change
 trees, private roots or a second installed wire grammar. Original line-to-purpose
