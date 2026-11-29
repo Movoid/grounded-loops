@@ -19,15 +19,15 @@ for another reviewer. Existing bounded completion stays as stated in
 
 ## Publication owner actions
 
-- [ ] Integrate the exact offered OpenSpec with retained product/docs/fixtures;
+- [x] Integrate the exact offered OpenSpec with retained product/docs/fixtures;
   resolve public provenance links and executable helper dependencies.
-- [ ] Preserve protected originals, rejected/failed work and required Git
+- [x] Preserve protected originals, rejected/failed work and required Git
   objects in byte-checked recoverable local storage before approved trash.
-- [ ] Build clean publication commits with no raw prompts, execution traces,
+- [x] Build clean publication commits with no raw prompts, execution traces,
   review receipts, rejected planning branches or trace-bearing ancestry.
-- [ ] Check the final release tree/history and rebase onto actual remote main
+- [x] Check the final release tree/history and rebase onto actual remote main
   without discarding unrelated user changes.
-- [ ] Commit unsigned and push only the intended ref without force; inspect
+- [x] Commit unsigned and push only the intended ref without force; inspect
   uncertain outcomes and confirm the resulting remote commit.
 
 No new independent review, runtime/domain test, old held-root execution or
