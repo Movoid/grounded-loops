@@ -1,16 +1,3 @@
-# Python caches
+.DS_Store
 __pycache__/
-*.py[cod]
-.pytest_cache/
-# Local traces, stopped experiments and generated consumer repositories
-/.trace-tests-*/
-/trace/
-/artifacts/
-/openspec/changes/*/execution/
-/openspec/changes/*/runtime/
-/openspec/changes/*/evidence/
-/openspec/changes/*/inputs/
-/tests/fixtures/**/.work/
-/tests/fixtures/**/runtime/
-/tests/fixtures/**/evidence/
-/tests/fixtures/trace/public-*/
+*.pyc

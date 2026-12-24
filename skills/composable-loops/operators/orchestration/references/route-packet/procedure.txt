@@ -1,1 +1,0 @@
-Read the two supplied lines and compare exact characters.

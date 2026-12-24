@@ -1,7 +1,0 @@
-first: &first {out: first, inherited: true}
-second: &second {out: second}
-sequence: {<<: [*first, *second]}
-override: {out: explicit, <<: [*first, *second]}
-nested: {<<: {<<: *first, nested: true}}
-alias: *first
-numbers: [0.123456789012345678901234567890123456789, 1e-40, -12:34:56.12345678901234567890123456789]

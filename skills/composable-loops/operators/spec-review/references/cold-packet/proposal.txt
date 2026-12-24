@@ -1,1 +1,0 @@
-Drop the original table immediately after initial copy.

@@ -1,1 +1,0 @@
-A failed migration must be reversible.

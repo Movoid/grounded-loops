@@ -1,1 +1,0 @@
-The sample can copy values; no restore operation is specified.

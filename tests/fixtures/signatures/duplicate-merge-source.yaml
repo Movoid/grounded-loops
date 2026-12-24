@@ -1,4 +1,0 @@
-first: &first {out: first}
-value:
-  <<: [*first, {<<: {hidden: 1, hidden: 2}, out: second}]
-  out: explicit
