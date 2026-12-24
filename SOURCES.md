@@ -1,6 +1,6 @@
 # Sources & Engineering References
 
-The practices in `composable-loops` v2 draw from established engineering and validation standards (adapted as conditional guidance, not universal laws):
+The practices in `grounded-loops` draw from established engineering and validation standards (adapted as conditional guidance, not universal laws):
 
 - [Agent Skills specification](https://agentskills.io/specification) & [Anthropic skill best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices) — concise entry points and progressive disclosure.
 - [Google Engineering Review Standard](https://google.github.io/eng-practices/review/reviewer/standard.html) — distinguishing concrete defects from personal preferences.

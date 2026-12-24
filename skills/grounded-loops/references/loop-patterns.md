@@ -1,4 +1,4 @@
-# Composable Loop Patterns
+# Loop Patterns
 
 Keep loop structure as light as the task allows. A direct, low-risk change needs no loop.
 

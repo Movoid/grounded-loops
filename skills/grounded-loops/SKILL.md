@@ -1,9 +1,9 @@
 ---
-name: composable-loops
+name: grounded-loops
 description: "Run self-driven, long-horizon iterative loops that converge to end-to-end engineering outcomes by grounding every iteration in a valid external verifier prior."
 ---
 
-# Composable Loops
+# Grounded Loops
 
 Treat a long-horizon task like Reinforcement Learning: **the agent is the policy, the computer/workspace is the environment, and a valid external verifier is the reward signal.**
 

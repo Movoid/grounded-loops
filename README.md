@@ -1,10 +1,10 @@
-# composable-loops (v2)
+# grounded-loops
 
 A lean agent methodology skill for running **self-driven, long-horizon iterative loops** anchored on one core principle: **a valid external verifier prior is what makes an autonomous loop converge.**
 
 ## Why v2? (Lessons from v1)
 
-`composable-loops` v1 was inspired by Reinforcement Learning: treat the **agent as policy**, the **computer/workspace as environment**, and a **verifier as reward/feedback** to drive long-horizon tasks to completion.
+`grounded-loops` (formerly `composable-loops` v1) was inspired by Reinforcement Learning: treat the **agent as policy**, the **computer/workspace as environment**, and a **verifier as reward/feedback** to drive long-horizon tasks to completion.
 
 v1 failed because it tried to substitute an **LLM verifier + heavyweight trace/direction-review machinery** for real external grounding:
 
@@ -19,7 +19,7 @@ v1 failed because it tried to substitute an **LLM verifier + heavyweight trace/d
 
 ## Structure
 
-- [skills/composable-loops/SKILL.md](skills/composable-loops/SKILL.md) — Core skill entry point.
-- [skills/composable-loops/references/verifier-priors.md](skills/composable-loops/references/verifier-priors.md) — Verifier hierarchy, anti-hacking rules, and reliable priors.
-- [skills/composable-loops/references/loop-patterns.md](skills/composable-loops/references/loop-patterns.md) — Composing Investigate / Plan / Act / Verify around external verifiers.
+- [skills/grounded-loops/SKILL.md](skills/grounded-loops/SKILL.md) — Core skill entry point.
+- [skills/grounded-loops/references/verifier-priors.md](skills/grounded-loops/references/verifier-priors.md) — Verifier hierarchy, anti-hacking rules, and reliable priors.
+- [skills/grounded-loops/references/loop-patterns.md](skills/grounded-loops/references/loop-patterns.md) — Composing Investigate / Plan / Act / Verify around external verifiers.
 - [SOURCES.md](SOURCES.md) — External engineering references.
